@@ -29,7 +29,7 @@ Working document: decisions taken, assumptions to confirm, and the roadmap.
 - `Message` (JOINED inheritance): `RoomMessage` (in a room), `DirectMessage` (in a conversation)
 - `Conversation`: a private chat between two users
 - `Reaction`, `MessageReport`
-- `Mute` (moderator, with expiry), `Ban` (admin)
+- `Mute` (by a moderator, per user, with expiry), `Ban` (by a moderator or admin)
 - `Friendship`
 
 ## Roles
@@ -37,8 +37,8 @@ Working document: decisions taken, assumptions to confirm, and the roadmap.
 | Role | Can |
 |---|---|
 | `USER` | chat, DM, react, report, edit/delete own messages, manage own profile and friends |
-| `MODERATOR` | everything a user can, plus delete any message, handle reports, **mute** a user for a duration |
-| `ADMIN` | everything a moderator can, plus **ban/unban**, manage roles, countries, regions, rooms and categories |
+| `MODERATOR` | everything a user can, plus delete any message, handle reports, **mute** a user for a duration, **ban/unban** |
+| `ADMIN` | everything a moderator can, plus manage roles and manage interest categories |
 
 ## Location privacy
 
@@ -64,14 +64,15 @@ The label next to a message author is computed from the author's location and th
 | Same country as the room | country chat | `Connational` |
 | Different country | country or region chat | `Foreigner` |
 | Same country, different region | region chat | demonym, e.g. `Italian` (REST Countries provides demonyms) |
-| Same region | region chat | `Local` (placeholder, to confirm) |
+| Same region | region chat | `Local` |
+| Any non-anonymous author | global chat | their demonym (`Italian`) |
+| Anonymous | global chat | `Anonymous` |
 
 Labels are computed when reading, so a user who switches to anonymous is hidden in old messages too.
 
 ## Open assumptions
 
-- Global chat shows the author's country, or `Foreigner` if anonymous.
-- A mute applies to all rooms by default (optionally to one room).
+- A mute targets a person and applies everywhere (not per room).
 - Interest chats are global only for now; the model leaves room for per-country interest chats later.
 - Chat starts as REST (fetch messages); WebSocket is added as an extra.
 
