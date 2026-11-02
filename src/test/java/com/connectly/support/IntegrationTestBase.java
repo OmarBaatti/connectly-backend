@@ -11,10 +11,15 @@ import com.connectly.user.User;
 import com.connectly.user.UserLocation;
 import com.connectly.user.UserLocationRepository;
 import com.connectly.user.UserRepository;
+import com.jayway.jsonpath.JsonPath;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.ResultActions;
+import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.concurrent.atomic.AtomicInteger;
@@ -62,5 +67,20 @@ public abstract class IntegrationTestBase {
 
     protected String bearer(User user) {
         return "Bearer " + jwtService.generateToken(user);
+    }
+
+    /** Performs the request as the given user. */
+    protected ResultActions call(User user, MockHttpServletRequestBuilder request) throws Exception {
+        return mvc.perform(request.header(HttpHeaders.AUTHORIZATION, bearer(user)));
+    }
+
+    /** Performs the request as the given user with a JSON body. */
+    protected ResultActions call(User user, MockHttpServletRequestBuilder request, String json) throws Exception {
+        return call(user, request.contentType(MediaType.APPLICATION_JSON).content(json));
+    }
+
+    /** Reads a number from a JSON response as a String, handy for building later URLs. */
+    protected String read(ResultActions result, String path) throws Exception {
+        return String.valueOf((Object) JsonPath.read(result.andReturn().getResponse().getContentAsString(), path));
     }
 }

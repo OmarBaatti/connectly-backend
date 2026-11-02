@@ -7,7 +7,7 @@ region only, or fully anonymous.
 
 Final project for the Backend Programming course (Spring + PostgreSQL).
 
-> Status: domain model, authentication, profiles, location privacy, rooms and messages are in place; direct messages, moderation and extras come next. Features are added phase by phase, see [docs/DESIGN.md](docs/DESIGN.md).
+> Status: domain model, authentication, profiles, location privacy, rooms, messages, friends, private messages, reactions and reports are in place; moderator tools and extras come next. Features are added phase by phase, see [docs/DESIGN.md](docs/DESIGN.md).
 
 ## Tech stack
 
@@ -110,6 +110,10 @@ Done:
 - "People nearby": users within a radius, nearest first, with pagination
 - Chat rooms: one global room, one per country and region, and interest rooms; searchable by type, name and country, sortable by activity
 - Messages in any room by any user, with cursor pagination, edit and delete (own messages; moderators and admins can delete any)
+- Friends: requests, accept or decline, unfriend; a request to someone who already asked you makes you friends at once
+- Private conversations between any two users, with an inbox (most recent first, last message preview) and cursor-paginated messages
+- Reactions (a fixed set of ten emoji) on room and private messages, with per-emoji counts
+- Users can report a room message or a private message they received
 - Author badges computed per room: `Local`, `Connational`, a nationality such as `Italian`, `Foreigner` or `Anonymous`
 
 Planned: see [docs/DESIGN.md](docs/DESIGN.md) for the full list and roadmap.
@@ -138,6 +142,23 @@ Planned: see [docs/DESIGN.md](docs/DESIGN.md) for the full list and roadmap.
 | POST | `/api/rooms/{id}/messages` | authenticated | Post a message (403 if muted) |
 | PATCH | `/api/rooms/{id}/messages/{messageId}` | author | Edit a message |
 | DELETE | `/api/rooms/{id}/messages/{messageId}` | author, moderator, admin | Delete a message |
+| GET | `/api/reactions` | authenticated | The allowed emoji |
+| PUT | `/api/rooms/{id}/messages/{messageId}/reactions` | authenticated | React (`{"emoji": "..."}`), idempotent |
+| DELETE | `/api/rooms/{id}/messages/{messageId}/reactions?emoji=` | authenticated | Remove your reaction |
+| POST | `/api/rooms/{id}/messages/{messageId}/reports` | authenticated | Report a message |
+| GET | `/api/reports/mine` | authenticated | Your reports |
+| POST | `/api/friends/requests` | authenticated | Send a friend request |
+| GET | `/api/friends/requests` | authenticated | Pending requests (`direction=INCOMING\|OUTGOING`) |
+| POST | `/api/friends/requests/{id}/accept` | recipient | Accept |
+| DELETE | `/api/friends/requests/{id}` | sender or recipient | Cancel or decline |
+| GET | `/api/friends` | authenticated | Your friends |
+| DELETE | `/api/friends/{userId}` | authenticated | Remove a friend |
+| POST | `/api/conversations` | authenticated | Open (or get) the private conversation with a user |
+| GET | `/api/conversations` | authenticated | Your inbox |
+| GET, POST | `/api/conversations/{id}/messages` | participants | Read / send private messages |
+| PATCH, DELETE | `/api/conversations/{id}/messages/{messageId}` | author | Edit / delete a private message |
+| PUT, DELETE | `/api/conversations/{id}/messages/{messageId}/reactions` | participants | React to a private message |
+| POST | `/api/conversations/{id}/messages/{messageId}/reports` | participants | Report a private message |
 
 Import [postman/Connectly.postman_collection.json](postman/Connectly.postman_collection.json) into Postman: "Login" stores the token for the other requests.
 

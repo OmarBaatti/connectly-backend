@@ -4,7 +4,7 @@ import com.connectly.common.BadRequestException;
 import com.connectly.common.CursorPage;
 import com.connectly.common.ForbiddenException;
 import com.connectly.common.NotFoundException;
-import com.connectly.moderation.MuteRepository;
+import com.connectly.moderation.MuteGuard;
 import com.connectly.security.AuthenticatedUser;
 import com.connectly.user.Role;
 import com.connectly.user.User;
@@ -31,20 +31,21 @@ public class MessageService {
     private final RoomMessageRepository messageRepository;
     private final UserRepository userRepository;
     private final UserLocationRepository locationRepository;
-    private final MuteRepository muteRepository;
+    private final MuteGuard muteGuard;
+    private final ReactionService reactionService;
 
     @Transactional
     public MessageResponse post(Long userId, Long roomId, String content) {
         ChatRoom room = findRoom(roomId);
         User user = userRepository.findById(userId).orElseThrow(() -> new NotFoundException("User not found"));
-        ensureNotMuted(userId);
+        muteGuard.ensureNotMuted(userId);
         RoomMessage message = messageRepository.save(new RoomMessage(user, requireText(content), room));
-        return toResponse(message, RoomContext.of(room), authorContexts(Set.of(userId)));
+        return toResponse(message, RoomContext.of(room), authorContexts(Set.of(userId)), Map.of());
     }
 
     /** Newest first. {@code before} is the id of the oldest message already shown, or null. */
     @Transactional(readOnly = true)
-    public CursorPage<MessageResponse> list(Long roomId, Long before, int size) {
+    public CursorPage<MessageResponse> list(Long viewerId, Long roomId, Long before, int size) {
         ChatRoom room = findRoom(roomId);
         PageRequest limit = PageRequest.of(0, size + 1);
         List<RoomMessage> found = before == null
@@ -55,8 +56,10 @@ public class MessageService {
         List<RoomMessage> page = hasMore ? found.subList(0, size) : found;
         Map<Long, AuthorContext> authors = authorContexts(
                 page.stream().map(m -> m.getSender().getId()).collect(Collectors.toSet()));
+        Map<Long, List<ReactionCount>> reactions = reactionService.summaries(
+                page.stream().map(RoomMessage::getId).toList(), viewerId);
         RoomContext context = RoomContext.of(room);
-        List<MessageResponse> content = page.stream().map(m -> toResponse(m, context, authors)).toList();
+        List<MessageResponse> content = page.stream().map(m -> toResponse(m, context, authors, reactions)).toList();
         Long nextBefore = hasMore ? page.get(page.size() - 1).getId() : null;
         return new CursorPage<>(content, hasMore, nextBefore);
     }
@@ -68,10 +71,11 @@ public class MessageService {
         if (!message.getSender().getId().equals(userId)) {
             throw new ForbiddenException("You can only edit your own messages");
         }
-        ensureNotMuted(userId);
+        muteGuard.ensureNotMuted(userId);
         message.setContent(requireText(content));
         message.setEditedAt(Instant.now());
-        return toResponse(message, RoomContext.of(room), authorContexts(Set.of(userId)));
+        return toResponse(message, RoomContext.of(room), authorContexts(Set.of(userId)),
+                reactionService.summaries(List.of(messageId), userId));
     }
 
     /** Authors can delete their own messages; moderators and admins can delete anyone's. */
@@ -96,13 +100,6 @@ public class MessageService {
                 .orElseThrow(() -> new NotFoundException("Message not found"));
     }
 
-    private void ensureNotMuted(Long userId) {
-        muteRepository.findFirstByUserIdAndExpiresAtAfterOrderByExpiresAtDesc(userId, Instant.now())
-                .ifPresent(mute -> {
-                    throw new ForbiddenException("You are muted until " + mute.getExpiresAt());
-                });
-    }
-
     private String requireText(String content) {
         String text = content == null ? "" : content.trim();
         if (text.isEmpty()) {
@@ -119,7 +116,8 @@ public class MessageService {
         return result;
     }
 
-    private MessageResponse toResponse(RoomMessage message, RoomContext room, Map<Long, AuthorContext> authors) {
+    private MessageResponse toResponse(RoomMessage message, RoomContext room, Map<Long, AuthorContext> authors,
+                                       Map<Long, List<ReactionCount>> reactions) {
         User sender = message.getSender();
         AuthorContext author = authors.getOrDefault(sender.getId(), AuthorContext.UNKNOWN);
         return new MessageResponse(
@@ -129,6 +127,7 @@ public class MessageService {
                 message.getCreatedAt(),
                 message.getEditedAt(),
                 new AuthorResponse(sender.getId(), sender.getUsername(), sender.getProfileImageUrl(),
-                        BadgeCalculator.badgeFor(room, author)));
+                        BadgeCalculator.badgeFor(room, author)),
+                reactions.getOrDefault(message.getId(), List.of()));
     }
 }

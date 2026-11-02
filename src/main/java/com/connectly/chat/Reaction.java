@@ -9,7 +9,7 @@ import lombok.NoArgsConstructor;
 import java.time.Instant;
 
 @Entity
-@Table(name = "reactions", uniqueConstraints = @UniqueConstraint(columnNames = {"message_id", "user_id", "emoji"}))
+@Table(name = "reactions", indexes = @Index(name = "idx_reactions_message", columnList = "message_id"), uniqueConstraints = @UniqueConstraint(columnNames = {"message_id", "user_id", "emoji"}))
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class Reaction {

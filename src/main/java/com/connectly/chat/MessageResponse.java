@@ -1,6 +1,7 @@
 package com.connectly.chat;
 
 import java.time.Instant;
+import java.util.List;
 
 public record MessageResponse(
         Long id,
@@ -8,5 +9,6 @@ public record MessageResponse(
         String content,
         Instant createdAt,
         Instant editedAt,
-        AuthorResponse author) {
+        AuthorResponse author,
+        List<ReactionCount> reactions) {
 }

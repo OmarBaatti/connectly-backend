@@ -12,7 +12,7 @@ Working document: decisions taken, assumptions to confirm, and the roadmap.
 | User management with updatable profile image | users + image upload | done |
 | Consistent REST APIs | DTO records, `ApiError` envelope, pagination | in progress (errors, page and cursor pagination done) |
 | JWT auth, 3+ roles | `USER`, `MODERATOR`, `ADMIN` | auth done, per-feature rules follow |
-| Queries: filter, sort, aggregate, combined | nearby (haversine) and room search (filters, sort by activity, message count and last message aggregates) done; statistics follow | in progress |
+| Queries: filter, sort, aggregate, combined | nearby (haversine), room search (filters, activity aggregates), inbox (LATERAL last-message subquery), reaction counts (GROUP BY) done; statistics follow | in progress |
 | Validation and error handling | Bean Validation + `@RestControllerAdvice` | done (extended per feature) |
 | 2+ third-party APIs used in real logic | apicountries.com (countries), Nominatim (regions, geocoding), Cloudinary (optional) | countries, Nominatim done; Cloudinary written, untested without keys |
 | GitHub repo + README | README written, repo created | partly |
@@ -85,7 +85,7 @@ Labels are computed when reading, so a user who switches to anonymous is hidden 
 4. Users and profile image (done): profile, password, image upload (local or Cloudinary)
 5. Location modes, geocoding with Nominatim, nearby users (done)
 6. Rooms and messages (done): room search, messages with cursor pagination, edit/delete, badges, mute check
-7. DMs, friends, reactions, reports
+7. DMs, friends, reactions, reports (done)
 8. Moderation: mute, ban, report handling
 9. Global error handling and validation pass, security hardening
 10. Statistics and complex queries, tests
@@ -116,3 +116,11 @@ Labels are computed when reading, so a user who switches to anonymous is hidden 
 - **Soft delete.** Deleting a message sets a flag; it disappears from listings, edits and counts, but stays in the database so reports can still point at it.
 - **Mute is enforced on write.** A muted user can read but not post or edit. Creating mutes, bans and reports comes with the moderation phase.
 - **Message content is stored as plain text**, trimmed, 1-2000 characters. Escaping for display is the client's job.
+- **Anyone can message anyone**, friends or not. Friendship is a social feature, not a permission. Only the two participants can read a conversation; everyone else, moderators included, gets "not found", so ids reveal nothing.
+- **Moderators never browse private chats.** They see a private message only if a participant reports it.
+- **A pair of users has exactly one conversation.** The pair is stored with the smaller user id first and a unique constraint backs it up. Opening it again returns the same one (200 instead of 201).
+- **The inbox uses a LATERAL subquery** for the last message of each conversation, so it takes one index lookup per conversation however long the chats are.
+- **Reactions use a fixed set of ten emoji.** It keeps the picker predictable and stops the field being used to store arbitrary text. The heart is matched with or without its variation selector. Reacting is idempotent, and counts for a whole page of messages come from one `GROUP BY` query.
+- **A mute blocks every kind of writing**: posting, private messages, editing and reacting. Reading is unaffected.
+- **Friend requests are single rows.** A request to someone who already asked you accepts the existing request instead of creating a second one. Declining and cancelling delete the row, so either person can ask again later.
+- **A user can have one open report per message**; after a moderator closes it they can report again. There is no unread tracking in the inbox.

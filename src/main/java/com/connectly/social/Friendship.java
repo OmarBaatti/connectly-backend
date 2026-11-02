@@ -35,6 +35,9 @@ public class Friendship {
     @Column(nullable = false, updatable = false)
     private Instant createdAt = Instant.now();
 
+    /** Set when the request is accepted; null while pending. */
+    private Instant acceptedAt;
+
     public Friendship(User requester, User addressee) {
         this.requester = requester;
         this.addressee = addressee;

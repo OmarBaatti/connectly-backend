@@ -19,10 +19,11 @@ public class RoomMessageController {
 
     @GetMapping
     public CursorPage<MessageResponse> list(
+            @AuthenticationPrincipal AuthenticatedUser principal,
             @PathVariable Long roomId,
             @RequestParam(required = false) @Min(1) Long before,
             @RequestParam(defaultValue = "30") @Min(1) @Max(100) int size) {
-        return messageService.list(roomId, before, size);
+        return messageService.list(principal.id(), roomId, before, size);
     }
 
     @PostMapping
