@@ -51,6 +51,9 @@ public class UserLocation {
     @JoinColumn(name = "region_id")
     private Region region;
 
+    /** When the position (not just the mode) last changed; limits how often it can change. */
+    private Instant positionUpdatedAt;
+
     @Column(nullable = false)
     private Instant updatedAt = Instant.now();
 

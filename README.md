@@ -7,7 +7,7 @@ region only, or fully anonymous.
 
 Final project for the Backend Programming course (Spring + PostgreSQL).
 
-> Status: domain model, startup data and authentication are in place; chat endpoints come next. Features are added phase by phase, see [docs/DESIGN.md](docs/DESIGN.md).
+> Status: domain model, authentication, profiles and location privacy are in place; chat endpoints come next. Features are added phase by phase, see [docs/DESIGN.md](docs/DESIGN.md).
 
 ## Tech stack
 
@@ -54,6 +54,7 @@ Final project for the Backend Programming course (Spring + PostgreSQL).
 | `STORAGE_PROVIDER` | no | `local` | `local` (saves to `uploads/`) or `cloudinary` |
 | `ADMIN_EMAIL` / `ADMIN_PASSWORD` | no | - | If both are set, an `ADMIN` account is created at startup (password at least 8 characters) |
 | `ADMIN_USERNAME` | no | `admin` | Username of that account |
+| `PUBLIC_BASE_URL` | no | `http://localhost:8080` | Address clients use to reach the server; builds image URLs |
 | `CLOUDINARY_CLOUD_NAME` / `CLOUDINARY_API_KEY` / `CLOUDINARY_API_SECRET` | only for `cloudinary` | - | Cloudinary credentials |
 
 Profile images work out of the box with `STORAGE_PROVIDER=local`, so nobody needs an external
@@ -62,6 +63,18 @@ account to run the project. Switch to `cloudinary` by filling in the three keys.
 ## Startup data
 
 On first start the app creates the global chat room, the 250 countries (fetched from apicountries.com with a bundled fallback) and about 3,860 regions (bundled GeoNames data), each with its chat room, and the interest categories with their rooms. Running it again changes nothing.
+
+## Profile images
+
+By default images are saved in the `uploads/` folder and served at `/files/profile/...`, so no external account is needed. To use Cloudinary instead, set `STORAGE_PROVIDER=cloudinary` and the three `CLOUDINARY_*` variables. Only JPEG, PNG, GIF and WebP are accepted, checked from the file's bytes.
+
+## Location privacy
+
+- The real position is stored but never returned by any endpoint.
+- The shifted point shown to others is generated once and stored, so refreshing cannot be used to triangulate the real position.
+- A position can change at most once every 24 hours, and the shifted point is only regenerated if the user moves more than 10 km.
+- `DELETE /api/users/me/location` erases everything stored about the position.
+- Country and region come from OpenStreetMap Nominatim reverse geocoding.
 
 ## Tests
 
@@ -78,6 +91,9 @@ Done:
 - Three roles (`USER`, `MODERATOR`, `ADMIN`); permissions are checked on every request against the database
 - First admin account created from environment variables
 - One JSON error format for every failure (validation, auth, not found, conflicts, unexpected errors)
+- Profile editing, password change and profile image upload (checked by content, stored locally or on Cloudinary)
+- Three location privacy modes: a shifted point (5-10 km, generated once and stored), region only, or anonymous
+- "People nearby": users within a radius, nearest first, with pagination
 
 Planned: see [docs/DESIGN.md](docs/DESIGN.md) for the full list and roadmap.
 
@@ -88,9 +104,20 @@ Planned: see [docs/DESIGN.md](docs/DESIGN.md) for the full list and roadmap.
 | POST | `/api/auth/register` | public | Create a user account, returns a JWT |
 | POST | `/api/auth/login` | public | Returns a JWT |
 | GET | `/api/auth/me` | authenticated | The current user |
+| GET | `/api/users/me` | authenticated | Own profile |
+| PATCH | `/api/users/me` | authenticated | Update username, first name, last name |
+| PUT | `/api/users/me/password` | authenticated | Change password (needs the current one) |
+| POST | `/api/users/me/profile-image` | authenticated | Upload an image (multipart `file`, max 5 MB) |
+| DELETE | `/api/users/me/profile-image` | authenticated | Remove the image |
+| GET | `/api/users/{id}` | authenticated | Public profile, trimmed to the owner's privacy mode |
+| GET | `/api/users/me/location` | authenticated | Own location settings |
+| PUT | `/api/users/me/location` | authenticated | Set mode and, optionally, position |
+| DELETE | `/api/users/me/location` | authenticated | Erase the stored position |
+| GET | `/api/users/nearby` | authenticated | People nearby (`radiusKm`, `page`, `size`) |
+| GET | `/files/profile/{name}` | public | Locally stored profile images |
 
 Import [postman/Connectly.postman_collection.json](postman/Connectly.postman_collection.json) into Postman: "Login" stores the token for the other requests.
 
 ## Credits
 
-Region names come from [GeoNames](https://www.geonames.org), licensed under CC BY 4.0.
+Reverse geocoding by [OpenStreetMap Nominatim](https://nominatim.org) (data (c) OpenStreetMap contributors, ODbL). Region names come from [GeoNames](https://www.geonames.org), licensed under CC BY 4.0.

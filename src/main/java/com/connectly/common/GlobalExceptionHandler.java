@@ -109,6 +109,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
             case METHOD_NOT_ALLOWED -> "HTTP method not supported on this path";
             case UNSUPPORTED_MEDIA_TYPE -> "Unsupported content type";
             case NOT_ACCEPTABLE -> "Requested response type not available";
+            case PAYLOAD_TOO_LARGE -> "Uploaded file is too large (maximum 5 MB)";
             default -> status.getReasonPhrase();
         };
     }
