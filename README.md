@@ -7,7 +7,7 @@ region only, or fully anonymous.
 
 Final project for the Backend Programming course (Spring + PostgreSQL).
 
-> Status: domain model, authentication, profiles, location privacy, rooms, messages, friends, private messages, reactions, reports and the moderator and admin tools are in place; statistics and extras come next. Features are added phase by phase, see [docs/DESIGN.md](docs/DESIGN.md).
+> Status: domain model, authentication, profiles, location privacy, rooms, messages, friends, private messages, reactions, reports, moderator and admin tools and statistics are in place; hardening and extras come next. Features are added phase by phase, see [docs/DESIGN.md](docs/DESIGN.md).
 
 ## Tech stack
 
@@ -125,6 +125,7 @@ Done:
 - Reactions (a fixed set of ten emoji) on room and private messages, with per-emoji counts
 - Users can report a room message or a private message they received
 - Moderator tools: find users (with sanctions and open-report counts), mute for a set time, ban and unban, and a report queue to resolve (optionally deleting the message) or dismiss
+- Statistics: most active rooms and users, per-room daily activity, community by country, personal stats, a moderation dashboard and a platform overview
 - Admin tools: change roles, create, rename and delete interest categories (each with its chat room)
 - Author badges computed per room: `Local`, `Connational`, a nationality such as `Italian`, `Foreigner` or `Anonymous`
 
@@ -160,6 +161,13 @@ Planned: see [docs/DESIGN.md](docs/DESIGN.md) for the full list and roadmap.
 | POST | `/api/rooms/{id}/messages/{messageId}/reports` | authenticated | Report a message |
 | GET | `/api/reports/mine` | authenticated | Your reports |
 | GET | `/api/categories` | authenticated | Interest categories with their room id |
+| GET | `/api/stats/rooms/top` | authenticated | Most active rooms (`days`, `type`, `limit`) |
+| GET | `/api/stats/rooms/{id}/activity` | authenticated | Messages and authors per day (`days`) |
+| GET | `/api/stats/users/top` | authenticated | Top posters (`days`, `limit`) |
+| GET | `/api/stats/countries` | authenticated | Users and messages per country |
+| GET | `/api/stats/me` | authenticated | Your own statistics |
+| GET | `/api/moderation/stats` | moderator, admin | Report backlog, sanctions, moderator workload |
+| GET | `/api/admin/stats` | admin | Platform totals and 30-day growth |
 | GET | `/api/moderation/users` | moderator, admin | Find users: `q`, `role`, `banned`, `reported`, `sort` |
 | POST, DELETE | `/api/moderation/users/{id}/mutes` | moderator, admin | Mute for `durationMinutes` / lift |
 | GET | `/api/moderation/mutes` | moderator, admin | Mutes (`activeOnly`) |

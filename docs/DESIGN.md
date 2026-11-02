@@ -12,7 +12,7 @@ Working document: decisions taken, assumptions to confirm, and the roadmap.
 | User management with updatable profile image | users + image upload | done |
 | Consistent REST APIs | DTO records, `ApiError` envelope, pagination | in progress (errors, page and cursor pagination done) |
 | JWT auth, 3+ roles | `USER`, `MODERATOR`, `ADMIN` | done (URL rules, rank checks, per-owner checks) |
-| Queries: filter, sort, aggregate, combined | nearby (haversine), room search (filters, activity aggregates), inbox (LATERAL last-message subquery), reaction counts (GROUP BY) done; statistics follow | in progress |
+| Queries: filter, sort, aggregate, combined | nearby (haversine), room search, inbox (LATERAL), reaction counts, user search with computed columns, and seven statistics endpoints (GROUP BY, COUNT DISTINCT, generate_series, scalar subqueries) | done |
 | Validation and error handling | Bean Validation + `@RestControllerAdvice` | done (extended per feature) |
 | 2+ third-party APIs used in real logic | apicountries.com (countries), Nominatim (regions, geocoding), Cloudinary (optional) | countries, Nominatim done; Cloudinary written, untested without keys |
 | GitHub repo + README | README written, repo created | partly |
@@ -87,8 +87,8 @@ Labels are computed when reading, so a user who switches to anonymous is hidden 
 6. Rooms and messages (done): room search, messages with cursor pagination, edit/delete, badges, mute check
 7. DMs, friends, reactions, reports (done)
 8. Moderation (done): mute, ban, report queue, user search, roles, categories
-9. Global error handling and validation pass, security hardening
-10. Statistics and complex queries, tests
+9. Statistics and complex queries (done)
+10. Global error handling and validation pass, security hardening
 11. Extras: WebSocket, GraphQL, rate limiting
 12. Final README, Postman collection, oral preparation
 
@@ -132,3 +132,8 @@ Labels are computed when reading, so a user who switches to anonymous is hidden 
 - **User search for moderators** computes three values per user (banned, muted until, open reports) in an inner query so the outer query can filter and sort on them. Emails and real names are not exposed to moderators.
 - **Roles.** Only admins change roles, never their own, which guarantees at least one admin remains.
 - **Categories and rooms are a pair.** Creating a category creates its global chat room, renaming renames both, and deleting is refused (409) if anyone ever wrote in the room, so no conversation is lost.
+- **Statistics are read-only native SQL**, one repository, no caching: each endpoint answers in about 10 ms on 4,100 rooms. Dates are UTC and deleted messages never count anywhere.
+- **Time series have no gaps.** `generate_series` produces every day of the range and the data is left-joined onto it, so quiet days appear as zeros and a client can chart the result directly.
+- **"Last N days" is a rolling window of N x 24 hours** for rankings, and N calendar days (today included) for daily series.
+- **Public statistics are aggregates only.** The country statistics count just users who chose to show a location (anonymous users are excluded), and the top-poster list leaves out banned users.
+- **Two dashboards for staff.** The moderation one shows the report backlog, how old the oldest report is, average resolution time and each moderator's workload; the admin one shows platform totals, role and privacy-mode distribution, and 30-day growth.
