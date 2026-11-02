@@ -7,7 +7,7 @@ region only, or fully anonymous.
 
 Final project for the Backend Programming course (Spring + PostgreSQL).
 
-> Status: domain model, authentication, profiles and location privacy are in place; chat endpoints come next. Features are added phase by phase, see [docs/DESIGN.md](docs/DESIGN.md).
+> Status: domain model, authentication, profiles, location privacy, rooms and messages are in place; direct messages, moderation and extras come next. Features are added phase by phase, see [docs/DESIGN.md](docs/DESIGN.md).
 
 ## Tech stack
 
@@ -76,6 +76,20 @@ By default images are saved in the `uploads/` folder and served at `/files/profi
 - `DELETE /api/users/me/location` erases everything stored about the position.
 - Country and region come from OpenStreetMap Nominatim reverse geocoding.
 
+## Badges
+
+The tag next to a message author depends on the room and on where the author is. It is computed when messages are read, so an author who later goes anonymous is hidden in old messages too.
+
+| Room | Author | Badge |
+|---|---|---|
+| Global | anonymous | Anonymous |
+| Global | anyone else | their nationality, e.g. Italian |
+| Country | same country | Connational |
+| Country | other country or anonymous | Foreigner |
+| Region | same region | Local |
+| Region | same country, other region | their nationality, e.g. Italian |
+| Region | other country or anonymous | Foreigner |
+
 ## Tests
 
 ```bash
@@ -94,6 +108,9 @@ Done:
 - Profile editing, password change and profile image upload (checked by content, stored locally or on Cloudinary)
 - Three location privacy modes: a shifted point (5-10 km, generated once and stored), region only, or anonymous
 - "People nearby": users within a radius, nearest first, with pagination
+- Chat rooms: one global room, one per country and region, and interest rooms; searchable by type, name and country, sortable by activity
+- Messages in any room by any user, with cursor pagination, edit and delete (own messages; moderators and admins can delete any)
+- Author badges computed per room: `Local`, `Connational`, a nationality such as `Italian`, `Foreigner` or `Anonymous`
 
 Planned: see [docs/DESIGN.md](docs/DESIGN.md) for the full list and roadmap.
 
@@ -115,6 +132,12 @@ Planned: see [docs/DESIGN.md](docs/DESIGN.md) for the full list and roadmap.
 | DELETE | `/api/users/me/location` | authenticated | Erase the stored position |
 | GET | `/api/users/nearby` | authenticated | People nearby (`radiusKm`, `page`, `size`) |
 | GET | `/files/profile/{name}` | public | Locally stored profile images |
+| GET | `/api/rooms` | authenticated | Search rooms: `type`, `q`, `countryCode`, `sort`, `page`, `size` |
+| GET | `/api/rooms/{id}` | authenticated | One room |
+| GET | `/api/rooms/{id}/messages` | authenticated | Messages, newest first (`before`, `size`) |
+| POST | `/api/rooms/{id}/messages` | authenticated | Post a message (403 if muted) |
+| PATCH | `/api/rooms/{id}/messages/{messageId}` | author | Edit a message |
+| DELETE | `/api/rooms/{id}/messages/{messageId}` | author, moderator, admin | Delete a message |
 
 Import [postman/Connectly.postman_collection.json](postman/Connectly.postman_collection.json) into Postman: "Login" stores the token for the other requests.
 

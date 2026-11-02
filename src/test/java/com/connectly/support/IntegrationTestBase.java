@@ -2,9 +2,14 @@ package com.connectly.support;
 
 import com.connectly.auth.AuthService;
 import com.connectly.auth.RegisterRequest;
+import com.connectly.geo.Country;
+import com.connectly.geo.Region;
 import com.connectly.security.JwtService;
+import com.connectly.user.LocationMode;
 import com.connectly.user.Role;
 import com.connectly.user.User;
+import com.connectly.user.UserLocation;
+import com.connectly.user.UserLocationRepository;
 import com.connectly.user.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -35,6 +40,8 @@ public abstract class IntegrationTestBase {
     protected JwtService jwtService;
     @Autowired
     protected UserRepository userRepository;
+    @Autowired
+    protected UserLocationRepository userLocationRepository;
 
     protected User createUser(Role role) {
         int n = COUNTER.incrementAndGet();
@@ -42,6 +49,15 @@ public abstract class IntegrationTestBase {
         User user = userRepository.findByEmail("it" + n + "@test.dev").orElseThrow();
         user.setRole(role);
         return userRepository.saveAndFlush(user);
+    }
+
+    /** Sets where a user lives straight in the database, skipping geocoding and cooldowns. */
+    protected void locate(User user, LocationMode mode, Country country, Region region) {
+        UserLocation location = userLocationRepository.findByUserId(user.getId()).orElseThrow();
+        location.setMode(mode);
+        location.setCountry(country);
+        location.setRegion(region);
+        userLocationRepository.saveAndFlush(location);
     }
 
     protected String bearer(User user) {
