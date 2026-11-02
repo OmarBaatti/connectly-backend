@@ -7,7 +7,7 @@ region only, or fully anonymous.
 
 Final project for the Backend Programming course (Spring + PostgreSQL).
 
-> Status: project skeleton. Features are added phase by phase, see [docs/DESIGN.md](docs/DESIGN.md).
+> Status: domain model and startup data are in place; endpoints come next. Features are added phase by phase, see [docs/DESIGN.md](docs/DESIGN.md).
 
 ## Tech stack
 
@@ -15,7 +15,7 @@ Final project for the Backend Programming course (Spring + PostgreSQL).
 - PostgreSQL 18 (any 15+ works)
 - JWT authentication with JJWT
 - Maven (wrapper included, no local Maven needed)
-- Third-party APIs: REST Countries, Nominatim (geocoding), Cloudinary (optional image storage)
+- Third-party APIs: apicountries.com (countries), Nominatim (geocoding, regions), Cloudinary (optional image storage)
 
 ## Requirements
 
@@ -56,6 +56,10 @@ Final project for the Backend Programming course (Spring + PostgreSQL).
 
 Profile images work out of the box with `STORAGE_PROVIDER=local`, so nobody needs an external
 account to run the project. Switch to `cloudinary` by filling in the three keys.
+
+## Startup data
+
+On first start the app creates the global chat room, the 250 countries (each with its chat room, fetched from apicountries.com with a bundled fallback) and the interest categories with their rooms. Running it again changes nothing.
 
 ## Tests
 

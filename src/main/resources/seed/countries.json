@@ -1,0 +1,2002 @@
+[
+ {
+  "code": "AD",
+  "name": "Andorra",
+  "demonym": "Andorran",
+  "flagUrl": "https://flagcdn.com/w320/ad.png",
+  "latitude": 42.5,
+  "longitude": 1.5
+ },
+ {
+  "code": "AE",
+  "name": "United Arab Emirates",
+  "demonym": "Emirati",
+  "flagUrl": "https://flagcdn.com/w320/ae.png",
+  "latitude": 24,
+  "longitude": 54
+ },
+ {
+  "code": "AF",
+  "name": "Afghanistan",
+  "demonym": "Afghan",
+  "flagUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/5c/Flag_of_the_Taliban.svg/320px-Flag_of_the_Taliban.svg.png",
+  "latitude": 33,
+  "longitude": 65
+ },
+ {
+  "code": "AG",
+  "name": "Antigua and Barbuda",
+  "demonym": "Antiguan, Barbudan",
+  "flagUrl": "https://flagcdn.com/w320/ag.png",
+  "latitude": 17.05,
+  "longitude": -61.8
+ },
+ {
+  "code": "AI",
+  "name": "Anguilla",
+  "demonym": "Anguillian",
+  "flagUrl": "https://flagcdn.com/w320/ai.png",
+  "latitude": 18.25,
+  "longitude": -63.16666666
+ },
+ {
+  "code": "AL",
+  "name": "Albania",
+  "demonym": "Albanian",
+  "flagUrl": "https://flagcdn.com/w320/al.png",
+  "latitude": 41,
+  "longitude": 20
+ },
+ {
+  "code": "AM",
+  "name": "Armenia",
+  "demonym": "Armenian",
+  "flagUrl": "https://flagcdn.com/w320/am.png",
+  "latitude": 40,
+  "longitude": 45
+ },
+ {
+  "code": "AO",
+  "name": "Angola",
+  "demonym": "Angolan",
+  "flagUrl": "https://flagcdn.com/w320/ao.png",
+  "latitude": -12.5,
+  "longitude": 18.5
+ },
+ {
+  "code": "AQ",
+  "name": "Antarctica",
+  "demonym": "Antarctic",
+  "flagUrl": "https://flagcdn.com/w320/aq.png",
+  "latitude": -74.65,
+  "longitude": 4.48
+ },
+ {
+  "code": "AR",
+  "name": "Argentina",
+  "demonym": "Argentinean",
+  "flagUrl": "https://flagcdn.com/w320/ar.png",
+  "latitude": -34,
+  "longitude": -64
+ },
+ {
+  "code": "AS",
+  "name": "American Samoa",
+  "demonym": "American Samoan",
+  "flagUrl": "https://flagcdn.com/w320/as.png",
+  "latitude": -14.33333333,
+  "longitude": -170
+ },
+ {
+  "code": "AT",
+  "name": "Austria",
+  "demonym": "Austrian",
+  "flagUrl": "https://flagcdn.com/w320/at.png",
+  "latitude": 47.33333333,
+  "longitude": 13.33333333
+ },
+ {
+  "code": "AU",
+  "name": "Australia",
+  "demonym": "Australian",
+  "flagUrl": "https://flagcdn.com/w320/au.png",
+  "latitude": -27,
+  "longitude": 133
+ },
+ {
+  "code": "AW",
+  "name": "Aruba",
+  "demonym": "Aruban",
+  "flagUrl": "https://flagcdn.com/w320/aw.png",
+  "latitude": 12.5,
+  "longitude": -69.96666666
+ },
+ {
+  "code": "AX",
+  "name": "Åland Islands",
+  "demonym": "Ålandish",
+  "flagUrl": "https://flagcdn.com/w320/ax.png",
+  "latitude": 60.116667,
+  "longitude": 19.9
+ },
+ {
+  "code": "AZ",
+  "name": "Azerbaijan",
+  "demonym": "Azerbaijani",
+  "flagUrl": "https://flagcdn.com/w320/az.png",
+  "latitude": 40.5,
+  "longitude": 47.5
+ },
+ {
+  "code": "BA",
+  "name": "Bosnia and Herzegovina",
+  "demonym": "Bosnian, Herzegovinian",
+  "flagUrl": "https://flagcdn.com/w320/ba.png",
+  "latitude": 44,
+  "longitude": 18
+ },
+ {
+  "code": "BB",
+  "name": "Barbados",
+  "demonym": "Barbadian",
+  "flagUrl": "https://flagcdn.com/w320/bb.png",
+  "latitude": 13.16666666,
+  "longitude": -59.53333333
+ },
+ {
+  "code": "BD",
+  "name": "Bangladesh",
+  "demonym": "Bangladeshi",
+  "flagUrl": "https://flagcdn.com/w320/bd.png",
+  "latitude": 24,
+  "longitude": 90
+ },
+ {
+  "code": "BE",
+  "name": "Belgium",
+  "demonym": "Belgian",
+  "flagUrl": "https://flagcdn.com/w320/be.png",
+  "latitude": 50.83333333,
+  "longitude": 4
+ },
+ {
+  "code": "BF",
+  "name": "Burkina Faso",
+  "demonym": "Burkinabe",
+  "flagUrl": "https://flagcdn.com/w320/bf.png",
+  "latitude": 13,
+  "longitude": -2
+ },
+ {
+  "code": "BG",
+  "name": "Bulgaria",
+  "demonym": "Bulgarian",
+  "flagUrl": "https://flagcdn.com/w320/bg.png",
+  "latitude": 43,
+  "longitude": 25
+ },
+ {
+  "code": "BH",
+  "name": "Bahrain",
+  "demonym": "Bahraini",
+  "flagUrl": "https://flagcdn.com/w320/bh.png",
+  "latitude": 26,
+  "longitude": 50.55
+ },
+ {
+  "code": "BI",
+  "name": "Burundi",
+  "demonym": "Burundian",
+  "flagUrl": "https://flagcdn.com/w320/bi.png",
+  "latitude": -3.5,
+  "longitude": 30
+ },
+ {
+  "code": "BJ",
+  "name": "Benin",
+  "demonym": "Beninese",
+  "flagUrl": "https://flagcdn.com/w320/bj.png",
+  "latitude": 9.5,
+  "longitude": 2.25
+ },
+ {
+  "code": "BL",
+  "name": "Saint Barthélemy",
+  "demonym": "Saint Barthélemy Islander",
+  "flagUrl": "https://flagcdn.com/w320/bl.png",
+  "latitude": 18.5,
+  "longitude": -63.41666666
+ },
+ {
+  "code": "BM",
+  "name": "Bermuda",
+  "demonym": "Bermudian",
+  "flagUrl": "https://flagcdn.com/w320/bm.png",
+  "latitude": 32.33333333,
+  "longitude": -64.75
+ },
+ {
+  "code": "BN",
+  "name": "Brunei Darussalam",
+  "demonym": "Bruneian",
+  "flagUrl": "https://flagcdn.com/w320/bn.png",
+  "latitude": 4.5,
+  "longitude": 114.66666666
+ },
+ {
+  "code": "BO",
+  "name": "Bolivia (Plurinational State of)",
+  "demonym": "Bolivian",
+  "flagUrl": "https://flagcdn.com/w320/bo.png",
+  "latitude": -17,
+  "longitude": -65
+ },
+ {
+  "code": "BQ",
+  "name": "Bonaire, Sint Eustatius and Saba",
+  "demonym": "Dutch",
+  "flagUrl": "https://flagcdn.com/w320/bq.png",
+  "latitude": 12.15,
+  "longitude": -68.266667
+ },
+ {
+  "code": "BR",
+  "name": "Brazil",
+  "demonym": "Brazilian",
+  "flagUrl": "https://flagcdn.com/w320/br.png",
+  "latitude": -10,
+  "longitude": -55
+ },
+ {
+  "code": "BS",
+  "name": "Bahamas",
+  "demonym": "Bahamian",
+  "flagUrl": "https://flagcdn.com/w320/bs.png",
+  "latitude": 24.25,
+  "longitude": -76
+ },
+ {
+  "code": "BT",
+  "name": "Bhutan",
+  "demonym": "Bhutanese",
+  "flagUrl": "https://flagcdn.com/w320/bt.png",
+  "latitude": 27.5,
+  "longitude": 90.5
+ },
+ {
+  "code": "BV",
+  "name": "Bouvet Island",
+  "demonym": "Norwegian",
+  "flagUrl": "https://flagcdn.com/w320/bv.png",
+  "latitude": -54.43333333,
+  "longitude": 3.4
+ },
+ {
+  "code": "BW",
+  "name": "Botswana",
+  "demonym": "Motswana",
+  "flagUrl": "https://flagcdn.com/w320/bw.png",
+  "latitude": -22,
+  "longitude": 24
+ },
+ {
+  "code": "BY",
+  "name": "Belarus",
+  "demonym": "Belarusian",
+  "flagUrl": "https://flagcdn.com/w320/by.png",
+  "latitude": 53,
+  "longitude": 28
+ },
+ {
+  "code": "BZ",
+  "name": "Belize",
+  "demonym": "Belizean",
+  "flagUrl": "https://flagcdn.com/w320/bz.png",
+  "latitude": 17.25,
+  "longitude": -88.75
+ },
+ {
+  "code": "CA",
+  "name": "Canada",
+  "demonym": "Canadian",
+  "flagUrl": "https://flagcdn.com/w320/ca.png",
+  "latitude": 60,
+  "longitude": -95
+ },
+ {
+  "code": "CC",
+  "name": "Cocos (Keeling) Islands",
+  "demonym": "Cocos Islander",
+  "flagUrl": "https://flagcdn.com/w320/cc.png",
+  "latitude": -12.5,
+  "longitude": 96.83333333
+ },
+ {
+  "code": "CD",
+  "name": "Congo (Democratic Republic of the)",
+  "demonym": "Congolese",
+  "flagUrl": "https://flagcdn.com/w320/cd.png",
+  "latitude": 0,
+  "longitude": 25
+ },
+ {
+  "code": "CF",
+  "name": "Central African Republic",
+  "demonym": "Central African",
+  "flagUrl": "https://flagcdn.com/w320/cf.png",
+  "latitude": 7,
+  "longitude": 21
+ },
+ {
+  "code": "CG",
+  "name": "Congo",
+  "demonym": "Congolese",
+  "flagUrl": "https://flagcdn.com/w320/cg.png",
+  "latitude": -1,
+  "longitude": 15
+ },
+ {
+  "code": "CH",
+  "name": "Switzerland",
+  "demonym": "Swiss",
+  "flagUrl": "https://flagcdn.com/w320/ch.png",
+  "latitude": 47,
+  "longitude": 8
+ },
+ {
+  "code": "CI",
+  "name": "Ivory Coast",
+  "demonym": "Ivorian",
+  "flagUrl": "https://flagcdn.com/w320/ci.png",
+  "latitude": 8,
+  "longitude": -5
+ },
+ {
+  "code": "CK",
+  "name": "Cook Islands",
+  "demonym": "Cook Islander",
+  "flagUrl": "https://flagcdn.com/w320/ck.png",
+  "latitude": -21.23333333,
+  "longitude": -159.76666666
+ },
+ {
+  "code": "CL",
+  "name": "Chile",
+  "demonym": "Chilean",
+  "flagUrl": "https://flagcdn.com/w320/cl.png",
+  "latitude": -30,
+  "longitude": -71
+ },
+ {
+  "code": "CM",
+  "name": "Cameroon",
+  "demonym": "Cameroonian",
+  "flagUrl": "https://flagcdn.com/w320/cm.png",
+  "latitude": 6,
+  "longitude": 12
+ },
+ {
+  "code": "CN",
+  "name": "China",
+  "demonym": "Chinese",
+  "flagUrl": "https://flagcdn.com/w320/cn.png",
+  "latitude": 35,
+  "longitude": 105
+ },
+ {
+  "code": "CO",
+  "name": "Colombia",
+  "demonym": "Colombian",
+  "flagUrl": "https://flagcdn.com/w320/co.png",
+  "latitude": 4,
+  "longitude": -72
+ },
+ {
+  "code": "CR",
+  "name": "Costa Rica",
+  "demonym": "Costa Rican",
+  "flagUrl": "https://flagcdn.com/w320/cr.png",
+  "latitude": 10,
+  "longitude": -84
+ },
+ {
+  "code": "CU",
+  "name": "Cuba",
+  "demonym": "Cuban",
+  "flagUrl": "https://flagcdn.com/w320/cu.png",
+  "latitude": 21.5,
+  "longitude": -80
+ },
+ {
+  "code": "CV",
+  "name": "Cabo Verde",
+  "demonym": "Cape Verdian",
+  "flagUrl": "https://flagcdn.com/w320/cv.png",
+  "latitude": 16,
+  "longitude": -24
+ },
+ {
+  "code": "CW",
+  "name": "Curaçao",
+  "demonym": "Dutch",
+  "flagUrl": "https://flagcdn.com/w320/cw.png",
+  "latitude": 12.116667,
+  "longitude": -68.933333
+ },
+ {
+  "code": "CX",
+  "name": "Christmas Island",
+  "demonym": "Christmas Island",
+  "flagUrl": "https://flagcdn.com/w320/cx.png",
+  "latitude": -10.5,
+  "longitude": 105.66666666
+ },
+ {
+  "code": "CY",
+  "name": "Cyprus",
+  "demonym": "Cypriot",
+  "flagUrl": "https://flagcdn.com/w320/cy.png",
+  "latitude": 35,
+  "longitude": 33
+ },
+ {
+  "code": "CZ",
+  "name": "Czech Republic",
+  "demonym": "Czech",
+  "flagUrl": "https://flagcdn.com/w320/cz.png",
+  "latitude": 49.75,
+  "longitude": 15.5
+ },
+ {
+  "code": "DE",
+  "name": "Germany",
+  "demonym": "German",
+  "flagUrl": "https://flagcdn.com/w320/de.png",
+  "latitude": 51,
+  "longitude": 9
+ },
+ {
+  "code": "DJ",
+  "name": "Djibouti",
+  "demonym": "Djibouti",
+  "flagUrl": "https://flagcdn.com/w320/dj.png",
+  "latitude": 11.5,
+  "longitude": 43
+ },
+ {
+  "code": "DK",
+  "name": "Denmark",
+  "demonym": "Danish",
+  "flagUrl": "https://flagcdn.com/w320/dk.png",
+  "latitude": 56,
+  "longitude": 10
+ },
+ {
+  "code": "DM",
+  "name": "Dominica",
+  "demonym": "Dominican",
+  "flagUrl": "https://flagcdn.com/w320/dm.png",
+  "latitude": 15.41666666,
+  "longitude": -61.33333333
+ },
+ {
+  "code": "DO",
+  "name": "Dominican Republic",
+  "demonym": "Dominican",
+  "flagUrl": "https://flagcdn.com/w320/do.png",
+  "latitude": 19,
+  "longitude": -70.66666666
+ },
+ {
+  "code": "DZ",
+  "name": "Algeria",
+  "demonym": "Algerian",
+  "flagUrl": "https://flagcdn.com/w320/dz.png",
+  "latitude": 28,
+  "longitude": 3
+ },
+ {
+  "code": "EC",
+  "name": "Ecuador",
+  "demonym": "Ecuadorean",
+  "flagUrl": "https://flagcdn.com/w320/ec.png",
+  "latitude": -2,
+  "longitude": -77.5
+ },
+ {
+  "code": "EE",
+  "name": "Estonia",
+  "demonym": "Estonian",
+  "flagUrl": "https://flagcdn.com/w320/ee.png",
+  "latitude": 59,
+  "longitude": 26
+ },
+ {
+  "code": "EG",
+  "name": "Egypt",
+  "demonym": "Egyptian",
+  "flagUrl": "https://flagcdn.com/w320/eg.png",
+  "latitude": 27,
+  "longitude": 30
+ },
+ {
+  "code": "EH",
+  "name": "Western Sahara",
+  "demonym": "Sahrawi",
+  "flagUrl": "https://flagcdn.com/w320/eh.png",
+  "latitude": 24.5,
+  "longitude": -13
+ },
+ {
+  "code": "ER",
+  "name": "Eritrea",
+  "demonym": "Eritrean",
+  "flagUrl": "https://flagcdn.com/w320/er.png",
+  "latitude": 15,
+  "longitude": 39
+ },
+ {
+  "code": "ES",
+  "name": "Spain",
+  "demonym": "Spanish",
+  "flagUrl": "https://flagcdn.com/w320/es.png",
+  "latitude": 40,
+  "longitude": -4
+ },
+ {
+  "code": "ET",
+  "name": "Ethiopia",
+  "demonym": "Ethiopian",
+  "flagUrl": "https://flagcdn.com/w320/et.png",
+  "latitude": 8,
+  "longitude": 38
+ },
+ {
+  "code": "FI",
+  "name": "Finland",
+  "demonym": "Finnish",
+  "flagUrl": "https://flagcdn.com/w320/fi.png",
+  "latitude": 64,
+  "longitude": 26
+ },
+ {
+  "code": "FJ",
+  "name": "Fiji",
+  "demonym": "Fijian",
+  "flagUrl": "https://flagcdn.com/w320/fj.png",
+  "latitude": -18,
+  "longitude": 175
+ },
+ {
+  "code": "FK",
+  "name": "Falkland Islands (Malvinas)",
+  "demonym": "Falkland Islander",
+  "flagUrl": "https://flagcdn.com/w320/fk.png",
+  "latitude": -51.75,
+  "longitude": -59
+ },
+ {
+  "code": "FM",
+  "name": "Micronesia (Federated States of)",
+  "demonym": "Micronesian",
+  "flagUrl": "https://flagcdn.com/w320/fm.png",
+  "latitude": 6.91666666,
+  "longitude": 158.25
+ },
+ {
+  "code": "FO",
+  "name": "Faroe Islands",
+  "demonym": "Faroese",
+  "flagUrl": "https://flagcdn.com/w320/fo.png",
+  "latitude": 62,
+  "longitude": -7
+ },
+ {
+  "code": "FR",
+  "name": "France",
+  "demonym": "French",
+  "flagUrl": "https://flagcdn.com/w320/fr.png",
+  "latitude": 46,
+  "longitude": 2
+ },
+ {
+  "code": "GA",
+  "name": "Gabon",
+  "demonym": "Gabonese",
+  "flagUrl": "https://flagcdn.com/w320/ga.png",
+  "latitude": -1,
+  "longitude": 11.75
+ },
+ {
+  "code": "GB",
+  "name": "United Kingdom of Great Britain and Northern Ireland",
+  "demonym": "British",
+  "flagUrl": "https://flagcdn.com/w320/gb.png",
+  "latitude": 54,
+  "longitude": -2
+ },
+ {
+  "code": "GD",
+  "name": "Grenada",
+  "demonym": "Grenadian",
+  "flagUrl": "https://flagcdn.com/w320/gd.png",
+  "latitude": 12.11666666,
+  "longitude": -61.66666666
+ },
+ {
+  "code": "GE",
+  "name": "Georgia",
+  "demonym": "Georgian",
+  "flagUrl": "https://flagcdn.com/w320/ge.png",
+  "latitude": 42,
+  "longitude": 43.5
+ },
+ {
+  "code": "GF",
+  "name": "French Guiana",
+  "demonym": "French Guianan",
+  "flagUrl": "https://flagcdn.com/w320/gf.png",
+  "latitude": 4,
+  "longitude": -53
+ },
+ {
+  "code": "GG",
+  "name": "Guernsey",
+  "demonym": "Channel Islander",
+  "flagUrl": "https://flagcdn.com/w320/gg.png",
+  "latitude": 49.46666666,
+  "longitude": -2.58333333
+ },
+ {
+  "code": "GH",
+  "name": "Ghana",
+  "demonym": "Ghanaian",
+  "flagUrl": "https://flagcdn.com/w320/gh.png",
+  "latitude": 8,
+  "longitude": -2
+ },
+ {
+  "code": "GI",
+  "name": "Gibraltar",
+  "demonym": "Gibraltar",
+  "flagUrl": "https://flagcdn.com/w320/gi.png",
+  "latitude": 36.13333333,
+  "longitude": -5.35
+ },
+ {
+  "code": "GL",
+  "name": "Greenland",
+  "demonym": "Greenlandic",
+  "flagUrl": "https://flagcdn.com/w320/gl.png",
+  "latitude": 72,
+  "longitude": -40
+ },
+ {
+  "code": "GM",
+  "name": "Gambia",
+  "demonym": "Gambian",
+  "flagUrl": "https://flagcdn.com/w320/gm.png",
+  "latitude": 13.46666666,
+  "longitude": -16.56666666
+ },
+ {
+  "code": "GN",
+  "name": "Guinea",
+  "demonym": "Guinean",
+  "flagUrl": "https://flagcdn.com/w320/gn.png",
+  "latitude": 11,
+  "longitude": -10
+ },
+ {
+  "code": "GP",
+  "name": "Guadeloupe",
+  "demonym": "Guadeloupian",
+  "flagUrl": "https://flagcdn.com/w320/gp.png",
+  "latitude": 16.25,
+  "longitude": -61.583333
+ },
+ {
+  "code": "GQ",
+  "name": "Equatorial Guinea",
+  "demonym": "Equatorial Guinean",
+  "flagUrl": "https://flagcdn.com/w320/gq.png",
+  "latitude": 2,
+  "longitude": 10
+ },
+ {
+  "code": "GR",
+  "name": "Greece",
+  "demonym": "Greek",
+  "flagUrl": "https://flagcdn.com/w320/gr.png",
+  "latitude": 39,
+  "longitude": 22
+ },
+ {
+  "code": "GS",
+  "name": "South Georgia and the South Sandwich Islands",
+  "demonym": "South Georgia and the South Sandwich Islander",
+  "flagUrl": "https://flagcdn.com/w320/gs.png",
+  "latitude": -54.5,
+  "longitude": -37
+ },
+ {
+  "code": "GT",
+  "name": "Guatemala",
+  "demonym": "Guatemalan",
+  "flagUrl": "https://flagcdn.com/w320/gt.png",
+  "latitude": 15.5,
+  "longitude": -90.25
+ },
+ {
+  "code": "GU",
+  "name": "Guam",
+  "demonym": "Guamanian",
+  "flagUrl": "https://flagcdn.com/w320/gu.png",
+  "latitude": 13.46666666,
+  "longitude": 144.78333333
+ },
+ {
+  "code": "GW",
+  "name": "Guinea-Bissau",
+  "demonym": "Guinea-Bissauan",
+  "flagUrl": "https://flagcdn.com/w320/gw.png",
+  "latitude": 12,
+  "longitude": -15
+ },
+ {
+  "code": "GY",
+  "name": "Guyana",
+  "demonym": "Guyanese",
+  "flagUrl": "https://flagcdn.com/w320/gy.png",
+  "latitude": 5,
+  "longitude": -59
+ },
+ {
+  "code": "HK",
+  "name": "Hong Kong",
+  "demonym": "Chinese",
+  "flagUrl": "https://flagcdn.com/w320/hk.png",
+  "latitude": 22.25,
+  "longitude": 114.16666666
+ },
+ {
+  "code": "HM",
+  "name": "Heard Island and McDonald Islands",
+  "demonym": "Heard and McDonald Islander",
+  "flagUrl": "https://flagcdn.com/w320/hm.png",
+  "latitude": -53.1,
+  "longitude": 72.51666666
+ },
+ {
+  "code": "HN",
+  "name": "Honduras",
+  "demonym": "Honduran",
+  "flagUrl": "https://flagcdn.com/w320/hn.png",
+  "latitude": 15,
+  "longitude": -86.5
+ },
+ {
+  "code": "HR",
+  "name": "Croatia",
+  "demonym": "Croatian",
+  "flagUrl": "https://flagcdn.com/w320/hr.png",
+  "latitude": 45.16666666,
+  "longitude": 15.5
+ },
+ {
+  "code": "HT",
+  "name": "Haiti",
+  "demonym": "Haitian",
+  "flagUrl": "https://flagcdn.com/w320/ht.png",
+  "latitude": 19,
+  "longitude": -72.41666666
+ },
+ {
+  "code": "HU",
+  "name": "Hungary",
+  "demonym": "Hungarian",
+  "flagUrl": "https://flagcdn.com/w320/hu.png",
+  "latitude": 47,
+  "longitude": 20
+ },
+ {
+  "code": "ID",
+  "name": "Indonesia",
+  "demonym": "Indonesian",
+  "flagUrl": "https://flagcdn.com/w320/id.png",
+  "latitude": -5,
+  "longitude": 120
+ },
+ {
+  "code": "IE",
+  "name": "Ireland",
+  "demonym": "Irish",
+  "flagUrl": "https://flagcdn.com/w320/ie.png",
+  "latitude": 53,
+  "longitude": -8
+ },
+ {
+  "code": "IL",
+  "name": "Israel",
+  "demonym": "Israeli",
+  "flagUrl": "https://flagcdn.com/w320/il.png",
+  "latitude": 31.5,
+  "longitude": 34.75
+ },
+ {
+  "code": "IM",
+  "name": "Isle of Man",
+  "demonym": "Manx",
+  "flagUrl": "https://flagcdn.com/w320/im.png",
+  "latitude": 54.25,
+  "longitude": -4.5
+ },
+ {
+  "code": "IN",
+  "name": "India",
+  "demonym": "Indian",
+  "flagUrl": "https://flagcdn.com/w320/in.png",
+  "latitude": 20,
+  "longitude": 77
+ },
+ {
+  "code": "IO",
+  "name": "British Indian Ocean Territory",
+  "demonym": "Indian",
+  "flagUrl": "https://flagcdn.com/w320/io.png",
+  "latitude": -6,
+  "longitude": 71.5
+ },
+ {
+  "code": "IQ",
+  "name": "Iraq",
+  "demonym": "Iraqi",
+  "flagUrl": "https://flagcdn.com/w320/iq.png",
+  "latitude": 33,
+  "longitude": 44
+ },
+ {
+  "code": "IR",
+  "name": "Iran (Islamic Republic of)",
+  "demonym": "Iranian",
+  "flagUrl": "https://flagcdn.com/w320/ir.png",
+  "latitude": 32,
+  "longitude": 53
+ },
+ {
+  "code": "IS",
+  "name": "Iceland",
+  "demonym": "Icelander",
+  "flagUrl": "https://flagcdn.com/w320/is.png",
+  "latitude": 65,
+  "longitude": -18
+ },
+ {
+  "code": "IT",
+  "name": "Italy",
+  "demonym": "Italian",
+  "flagUrl": "https://flagcdn.com/w320/it.png",
+  "latitude": 42.83333333,
+  "longitude": 12.83333333
+ },
+ {
+  "code": "JE",
+  "name": "Jersey",
+  "demonym": "Channel Islander",
+  "flagUrl": "https://flagcdn.com/w320/je.png",
+  "latitude": 49.25,
+  "longitude": -2.16666666
+ },
+ {
+  "code": "JM",
+  "name": "Jamaica",
+  "demonym": "Jamaican",
+  "flagUrl": "https://flagcdn.com/w320/jm.png",
+  "latitude": 18.25,
+  "longitude": -77.5
+ },
+ {
+  "code": "JO",
+  "name": "Jordan",
+  "demonym": "Jordanian",
+  "flagUrl": "https://flagcdn.com/w320/jo.png",
+  "latitude": 31,
+  "longitude": 36
+ },
+ {
+  "code": "JP",
+  "name": "Japan",
+  "demonym": "Japanese",
+  "flagUrl": "https://flagcdn.com/w320/jp.png",
+  "latitude": 36,
+  "longitude": 138
+ },
+ {
+  "code": "KE",
+  "name": "Kenya",
+  "demonym": "Kenyan",
+  "flagUrl": "https://flagcdn.com/w320/ke.png",
+  "latitude": 1,
+  "longitude": 38
+ },
+ {
+  "code": "KG",
+  "name": "Kyrgyzstan",
+  "demonym": "Kirghiz",
+  "flagUrl": "https://flagcdn.com/w320/kg.png",
+  "latitude": 41,
+  "longitude": 75
+ },
+ {
+  "code": "KH",
+  "name": "Cambodia",
+  "demonym": "Cambodian",
+  "flagUrl": "https://flagcdn.com/w320/kh.png",
+  "latitude": 13,
+  "longitude": 105
+ },
+ {
+  "code": "KI",
+  "name": "Kiribati",
+  "demonym": "I-Kiribati",
+  "flagUrl": "https://flagcdn.com/w320/ki.png",
+  "latitude": 1.41666666,
+  "longitude": 173
+ },
+ {
+  "code": "KM",
+  "name": "Comoros",
+  "demonym": "Comoran",
+  "flagUrl": "https://flagcdn.com/w320/km.png",
+  "latitude": -12.16666666,
+  "longitude": 44.25
+ },
+ {
+  "code": "KN",
+  "name": "Saint Kitts and Nevis",
+  "demonym": "Kittian and Nevisian",
+  "flagUrl": "https://flagcdn.com/w320/kn.png",
+  "latitude": 17.33333333,
+  "longitude": -62.75
+ },
+ {
+  "code": "KP",
+  "name": "Korea (Democratic People's Republic of)",
+  "demonym": "North Korean",
+  "flagUrl": "https://flagcdn.com/w320/kp.png",
+  "latitude": 40,
+  "longitude": 127
+ },
+ {
+  "code": "KR",
+  "name": "Korea (Republic of)",
+  "demonym": "South Korean",
+  "flagUrl": "https://flagcdn.com/w320/kr.png",
+  "latitude": 37,
+  "longitude": 127.5
+ },
+ {
+  "code": "KW",
+  "name": "Kuwait",
+  "demonym": "Kuwaiti",
+  "flagUrl": "https://flagcdn.com/w320/kw.png",
+  "latitude": 29.5,
+  "longitude": 45.75
+ },
+ {
+  "code": "KY",
+  "name": "Cayman Islands",
+  "demonym": "Caymanian",
+  "flagUrl": "https://flagcdn.com/w320/ky.png",
+  "latitude": 19.5,
+  "longitude": -80.5
+ },
+ {
+  "code": "KZ",
+  "name": "Kazakhstan",
+  "demonym": "Kazakhstani",
+  "flagUrl": "https://flagcdn.com/w320/kz.png",
+  "latitude": 48,
+  "longitude": 68
+ },
+ {
+  "code": "LA",
+  "name": "Lao People's Democratic Republic",
+  "demonym": "Laotian",
+  "flagUrl": "https://flagcdn.com/w320/la.png",
+  "latitude": 18,
+  "longitude": 105
+ },
+ {
+  "code": "LB",
+  "name": "Lebanon",
+  "demonym": "Lebanese",
+  "flagUrl": "https://flagcdn.com/w320/lb.png",
+  "latitude": 33.83333333,
+  "longitude": 35.83333333
+ },
+ {
+  "code": "LC",
+  "name": "Saint Lucia",
+  "demonym": "Saint Lucian",
+  "flagUrl": "https://flagcdn.com/w320/lc.png",
+  "latitude": 13.88333333,
+  "longitude": -60.96666666
+ },
+ {
+  "code": "LI",
+  "name": "Liechtenstein",
+  "demonym": "Liechtensteiner",
+  "flagUrl": "https://flagcdn.com/w320/li.png",
+  "latitude": 47.26666666,
+  "longitude": 9.53333333
+ },
+ {
+  "code": "LK",
+  "name": "Sri Lanka",
+  "demonym": "Sri Lankan",
+  "flagUrl": "https://flagcdn.com/w320/lk.png",
+  "latitude": 7,
+  "longitude": 81
+ },
+ {
+  "code": "LR",
+  "name": "Liberia",
+  "demonym": "Liberian",
+  "flagUrl": "https://flagcdn.com/w320/lr.png",
+  "latitude": 6.5,
+  "longitude": -9.5
+ },
+ {
+  "code": "LS",
+  "name": "Lesotho",
+  "demonym": "Mosotho",
+  "flagUrl": "https://flagcdn.com/w320/ls.png",
+  "latitude": -29.5,
+  "longitude": 28.5
+ },
+ {
+  "code": "LT",
+  "name": "Lithuania",
+  "demonym": "Lithuanian",
+  "flagUrl": "https://flagcdn.com/w320/lt.png",
+  "latitude": 56,
+  "longitude": 24
+ },
+ {
+  "code": "LU",
+  "name": "Luxembourg",
+  "demonym": "Luxembourger",
+  "flagUrl": "https://flagcdn.com/w320/lu.png",
+  "latitude": 49.75,
+  "longitude": 6.16666666
+ },
+ {
+  "code": "LV",
+  "name": "Latvia",
+  "demonym": "Latvian",
+  "flagUrl": "https://flagcdn.com/w320/lv.png",
+  "latitude": 57,
+  "longitude": 25
+ },
+ {
+  "code": "LY",
+  "name": "Libya",
+  "demonym": "Libyan",
+  "flagUrl": "https://flagcdn.com/w320/ly.png",
+  "latitude": 25,
+  "longitude": 17
+ },
+ {
+  "code": "MA",
+  "name": "Morocco",
+  "demonym": "Moroccan",
+  "flagUrl": "https://flagcdn.com/w320/ma.png",
+  "latitude": 32,
+  "longitude": -5
+ },
+ {
+  "code": "MC",
+  "name": "Monaco",
+  "demonym": "Monegasque",
+  "flagUrl": "https://flagcdn.com/w320/mc.png",
+  "latitude": 43.73333333,
+  "longitude": 7.4
+ },
+ {
+  "code": "MD",
+  "name": "Moldova (Republic of)",
+  "demonym": "Moldovan",
+  "flagUrl": "https://flagcdn.com/w320/md.png",
+  "latitude": 47,
+  "longitude": 29
+ },
+ {
+  "code": "ME",
+  "name": "Montenegro",
+  "demonym": "Montenegrin",
+  "flagUrl": "https://flagcdn.com/w320/me.png",
+  "latitude": 42.5,
+  "longitude": 19.3
+ },
+ {
+  "code": "MF",
+  "name": "Saint Martin (French part)",
+  "demonym": "Saint Martin Islander",
+  "flagUrl": "https://flagcdn.com/w320/mf.png",
+  "latitude": 18.08333333,
+  "longitude": -63.95
+ },
+ {
+  "code": "MG",
+  "name": "Madagascar",
+  "demonym": "Malagasy",
+  "flagUrl": "https://flagcdn.com/w320/mg.png",
+  "latitude": -20,
+  "longitude": 47
+ },
+ {
+  "code": "MH",
+  "name": "Marshall Islands",
+  "demonym": "Marshallese",
+  "flagUrl": "https://flagcdn.com/w320/mh.png",
+  "latitude": 9,
+  "longitude": 168
+ },
+ {
+  "code": "MK",
+  "name": "North Macedonia",
+  "demonym": "Macedonian",
+  "flagUrl": "https://flagcdn.com/w320/mk.png",
+  "latitude": 41.83333333,
+  "longitude": 22
+ },
+ {
+  "code": "ML",
+  "name": "Mali",
+  "demonym": "Malian",
+  "flagUrl": "https://flagcdn.com/w320/ml.png",
+  "latitude": 17,
+  "longitude": -4
+ },
+ {
+  "code": "MM",
+  "name": "Myanmar",
+  "demonym": "Burmese",
+  "flagUrl": "https://flagcdn.com/w320/mm.png",
+  "latitude": 22,
+  "longitude": 98
+ },
+ {
+  "code": "MN",
+  "name": "Mongolia",
+  "demonym": "Mongolian",
+  "flagUrl": "https://flagcdn.com/w320/mn.png",
+  "latitude": 46,
+  "longitude": 105
+ },
+ {
+  "code": "MO",
+  "name": "Macao",
+  "demonym": "Chinese",
+  "flagUrl": "https://flagcdn.com/w320/mo.png",
+  "latitude": 22.16666666,
+  "longitude": 113.55
+ },
+ {
+  "code": "MP",
+  "name": "Northern Mariana Islands",
+  "demonym": "American",
+  "flagUrl": "https://flagcdn.com/w320/mp.png",
+  "latitude": 15.2,
+  "longitude": 145.75
+ },
+ {
+  "code": "MQ",
+  "name": "Martinique",
+  "demonym": "French",
+  "flagUrl": "https://flagcdn.com/w320/mq.png",
+  "latitude": 14.666667,
+  "longitude": -61
+ },
+ {
+  "code": "MR",
+  "name": "Mauritania",
+  "demonym": "Mauritanian",
+  "flagUrl": "https://flagcdn.com/w320/mr.png",
+  "latitude": 20,
+  "longitude": -12
+ },
+ {
+  "code": "MS",
+  "name": "Montserrat",
+  "demonym": "Montserratian",
+  "flagUrl": "https://flagcdn.com/w320/ms.png",
+  "latitude": 16.75,
+  "longitude": -62.2
+ },
+ {
+  "code": "MT",
+  "name": "Malta",
+  "demonym": "Maltese",
+  "flagUrl": "https://flagcdn.com/w320/mt.png",
+  "latitude": 35.83333333,
+  "longitude": 14.58333333
+ },
+ {
+  "code": "MU",
+  "name": "Mauritius",
+  "demonym": "Mauritian",
+  "flagUrl": "https://flagcdn.com/w320/mu.png",
+  "latitude": -20.28333333,
+  "longitude": 57.55
+ },
+ {
+  "code": "MV",
+  "name": "Maldives",
+  "demonym": "Maldivan",
+  "flagUrl": "https://flagcdn.com/w320/mv.png",
+  "latitude": 3.25,
+  "longitude": 73
+ },
+ {
+  "code": "MW",
+  "name": "Malawi",
+  "demonym": "Malawian",
+  "flagUrl": "https://flagcdn.com/w320/mw.png",
+  "latitude": -13.5,
+  "longitude": 34
+ },
+ {
+  "code": "MX",
+  "name": "Mexico",
+  "demonym": "Mexican",
+  "flagUrl": "https://flagcdn.com/w320/mx.png",
+  "latitude": 23,
+  "longitude": -102
+ },
+ {
+  "code": "MY",
+  "name": "Malaysia",
+  "demonym": "Malaysian",
+  "flagUrl": "https://flagcdn.com/w320/my.png",
+  "latitude": 2.5,
+  "longitude": 112.5
+ },
+ {
+  "code": "MZ",
+  "name": "Mozambique",
+  "demonym": "Mozambican",
+  "flagUrl": "https://flagcdn.com/w320/mz.png",
+  "latitude": -18.25,
+  "longitude": 35
+ },
+ {
+  "code": "NA",
+  "name": "Namibia",
+  "demonym": "Namibian",
+  "flagUrl": "https://flagcdn.com/w320/na.png",
+  "latitude": -22,
+  "longitude": 17
+ },
+ {
+  "code": "NC",
+  "name": "New Caledonia",
+  "demonym": "New Caledonian",
+  "flagUrl": "https://flagcdn.com/w320/nc.png",
+  "latitude": -21.5,
+  "longitude": 165.5
+ },
+ {
+  "code": "NE",
+  "name": "Niger",
+  "demonym": "Nigerien",
+  "flagUrl": "https://flagcdn.com/w320/ne.png",
+  "latitude": 16,
+  "longitude": 8
+ },
+ {
+  "code": "NF",
+  "name": "Norfolk Island",
+  "demonym": "Norfolk Islander",
+  "flagUrl": "https://flagcdn.com/w320/nf.png",
+  "latitude": -29.03333333,
+  "longitude": 167.95
+ },
+ {
+  "code": "NG",
+  "name": "Nigeria",
+  "demonym": "Nigerian",
+  "flagUrl": "https://flagcdn.com/w320/ng.png",
+  "latitude": 10,
+  "longitude": 8
+ },
+ {
+  "code": "NI",
+  "name": "Nicaragua",
+  "demonym": "Nicaraguan",
+  "flagUrl": "https://flagcdn.com/w320/ni.png",
+  "latitude": 13,
+  "longitude": -85
+ },
+ {
+  "code": "NL",
+  "name": "Netherlands",
+  "demonym": "Dutch",
+  "flagUrl": "https://flagcdn.com/w320/nl.png",
+  "latitude": 52.5,
+  "longitude": 5.75
+ },
+ {
+  "code": "NO",
+  "name": "Norway",
+  "demonym": "Norwegian",
+  "flagUrl": "https://flagcdn.com/w320/no.png",
+  "latitude": 62,
+  "longitude": 10
+ },
+ {
+  "code": "NP",
+  "name": "Nepal",
+  "demonym": "Nepalese",
+  "flagUrl": "https://flagcdn.com/w320/np.png",
+  "latitude": 28,
+  "longitude": 84
+ },
+ {
+  "code": "NR",
+  "name": "Nauru",
+  "demonym": "Nauruan",
+  "flagUrl": "https://flagcdn.com/w320/nr.png",
+  "latitude": -0.53333333,
+  "longitude": 166.91666666
+ },
+ {
+  "code": "NU",
+  "name": "Niue",
+  "demonym": "Niuean",
+  "flagUrl": "https://flagcdn.com/w320/nu.png",
+  "latitude": -19.03333333,
+  "longitude": -169.86666666
+ },
+ {
+  "code": "NZ",
+  "name": "New Zealand",
+  "demonym": "New Zealander",
+  "flagUrl": "https://flagcdn.com/w320/nz.png",
+  "latitude": -41,
+  "longitude": 174
+ },
+ {
+  "code": "OM",
+  "name": "Oman",
+  "demonym": "Omani",
+  "flagUrl": "https://flagcdn.com/w320/om.png",
+  "latitude": 21,
+  "longitude": 57
+ },
+ {
+  "code": "PA",
+  "name": "Panama",
+  "demonym": "Panamanian",
+  "flagUrl": "https://flagcdn.com/w320/pa.png",
+  "latitude": 9,
+  "longitude": -80
+ },
+ {
+  "code": "PE",
+  "name": "Peru",
+  "demonym": "Peruvian",
+  "flagUrl": "https://flagcdn.com/w320/pe.png",
+  "latitude": -10,
+  "longitude": -76
+ },
+ {
+  "code": "PF",
+  "name": "French Polynesia",
+  "demonym": "French Polynesian",
+  "flagUrl": "https://flagcdn.com/w320/pf.png",
+  "latitude": -15,
+  "longitude": -140
+ },
+ {
+  "code": "PG",
+  "name": "Papua New Guinea",
+  "demonym": "Papua New Guinean",
+  "flagUrl": "https://flagcdn.com/w320/pg.png",
+  "latitude": -6,
+  "longitude": 147
+ },
+ {
+  "code": "PH",
+  "name": "Philippines",
+  "demonym": "Filipino",
+  "flagUrl": "https://flagcdn.com/w320/ph.png",
+  "latitude": 13,
+  "longitude": 122
+ },
+ {
+  "code": "PK",
+  "name": "Pakistan",
+  "demonym": "Pakistani",
+  "flagUrl": "https://flagcdn.com/w320/pk.png",
+  "latitude": 30,
+  "longitude": 70
+ },
+ {
+  "code": "PL",
+  "name": "Poland",
+  "demonym": "Polish",
+  "flagUrl": "https://flagcdn.com/w320/pl.png",
+  "latitude": 52,
+  "longitude": 20
+ },
+ {
+  "code": "PM",
+  "name": "Saint Pierre and Miquelon",
+  "demonym": "French",
+  "flagUrl": "https://flagcdn.com/w320/pm.png",
+  "latitude": 46.83333333,
+  "longitude": -56.33333333
+ },
+ {
+  "code": "PN",
+  "name": "Pitcairn",
+  "demonym": "Pitcairn Islander",
+  "flagUrl": "https://flagcdn.com/w320/pn.png",
+  "latitude": -25.06666666,
+  "longitude": -130.1
+ },
+ {
+  "code": "PR",
+  "name": "Puerto Rico",
+  "demonym": "Puerto Rican",
+  "flagUrl": "https://flagcdn.com/w320/pr.png",
+  "latitude": 18.25,
+  "longitude": -66.5
+ },
+ {
+  "code": "PS",
+  "name": "Palestine, State of",
+  "demonym": "Palestinian",
+  "flagUrl": "https://flagcdn.com/w320/ps.png",
+  "latitude": 31.9,
+  "longitude": 35.2
+ },
+ {
+  "code": "PT",
+  "name": "Portugal",
+  "demonym": "Portuguese",
+  "flagUrl": "https://flagcdn.com/w320/pt.png",
+  "latitude": 39.5,
+  "longitude": -8
+ },
+ {
+  "code": "PW",
+  "name": "Palau",
+  "demonym": "Palauan",
+  "flagUrl": "https://flagcdn.com/w320/pw.png",
+  "latitude": 7.5,
+  "longitude": 134.5
+ },
+ {
+  "code": "PY",
+  "name": "Paraguay",
+  "demonym": "Paraguayan",
+  "flagUrl": "https://flagcdn.com/w320/py.png",
+  "latitude": -23,
+  "longitude": -58
+ },
+ {
+  "code": "QA",
+  "name": "Qatar",
+  "demonym": "Qatari",
+  "flagUrl": "https://flagcdn.com/w320/qa.png",
+  "latitude": 25.5,
+  "longitude": 51.25
+ },
+ {
+  "code": "RE",
+  "name": "Réunion",
+  "demonym": "French",
+  "flagUrl": "https://flagcdn.com/w320/re.png",
+  "latitude": -21.15,
+  "longitude": 55.5
+ },
+ {
+  "code": "RO",
+  "name": "Romania",
+  "demonym": "Romanian",
+  "flagUrl": "https://flagcdn.com/w320/ro.png",
+  "latitude": 46,
+  "longitude": 25
+ },
+ {
+  "code": "RS",
+  "name": "Serbia",
+  "demonym": "Serbian",
+  "flagUrl": "https://flagcdn.com/w320/rs.png",
+  "latitude": 44,
+  "longitude": 21
+ },
+ {
+  "code": "RU",
+  "name": "Russian Federation",
+  "demonym": "Russian",
+  "flagUrl": "https://flagcdn.com/w320/ru.png",
+  "latitude": 60,
+  "longitude": 100
+ },
+ {
+  "code": "RW",
+  "name": "Rwanda",
+  "demonym": "Rwandan",
+  "flagUrl": "https://flagcdn.com/w320/rw.png",
+  "latitude": -2,
+  "longitude": 30
+ },
+ {
+  "code": "SA",
+  "name": "Saudi Arabia",
+  "demonym": "Saudi Arabian",
+  "flagUrl": "https://flagcdn.com/w320/sa.png",
+  "latitude": 25,
+  "longitude": 45
+ },
+ {
+  "code": "SB",
+  "name": "Solomon Islands",
+  "demonym": "Solomon Islander",
+  "flagUrl": "https://flagcdn.com/w320/sb.png",
+  "latitude": -8,
+  "longitude": 159
+ },
+ {
+  "code": "SC",
+  "name": "Seychelles",
+  "demonym": "Seychellois",
+  "flagUrl": "https://flagcdn.com/w320/sc.png",
+  "latitude": -4.58333333,
+  "longitude": 55.66666666
+ },
+ {
+  "code": "SD",
+  "name": "Sudan",
+  "demonym": "Sudanese",
+  "flagUrl": "https://flagcdn.com/w320/sd.png",
+  "latitude": 15,
+  "longitude": 30
+ },
+ {
+  "code": "SE",
+  "name": "Sweden",
+  "demonym": "Swedish",
+  "flagUrl": "https://flagcdn.com/w320/se.png",
+  "latitude": 62,
+  "longitude": 15
+ },
+ {
+  "code": "SG",
+  "name": "Singapore",
+  "demonym": "Singaporean",
+  "flagUrl": "https://flagcdn.com/w320/sg.png",
+  "latitude": 1.36666666,
+  "longitude": 103.8
+ },
+ {
+  "code": "SH",
+  "name": "Saint Helena, Ascension and Tristan da Cunha",
+  "demonym": "Saint Helenian",
+  "flagUrl": "https://flagcdn.com/w320/sh.png",
+  "latitude": -15.95,
+  "longitude": -5.7
+ },
+ {
+  "code": "SI",
+  "name": "Slovenia",
+  "demonym": "Slovene",
+  "flagUrl": "https://flagcdn.com/w320/si.png",
+  "latitude": 46.11666666,
+  "longitude": 14.81666666
+ },
+ {
+  "code": "SJ",
+  "name": "Svalbard and Jan Mayen",
+  "demonym": "Norwegian",
+  "flagUrl": "https://flagcdn.com/w320/sj.png",
+  "latitude": 78,
+  "longitude": 20
+ },
+ {
+  "code": "SK",
+  "name": "Slovakia",
+  "demonym": "Slovak",
+  "flagUrl": "https://flagcdn.com/w320/sk.png",
+  "latitude": 48.66666666,
+  "longitude": 19.5
+ },
+ {
+  "code": "SL",
+  "name": "Sierra Leone",
+  "demonym": "Sierra Leonean",
+  "flagUrl": "https://flagcdn.com/w320/sl.png",
+  "latitude": 8.5,
+  "longitude": -11.5
+ },
+ {
+  "code": "SM",
+  "name": "San Marino",
+  "demonym": "Sammarinese",
+  "flagUrl": "https://flagcdn.com/w320/sm.png",
+  "latitude": 43.76666666,
+  "longitude": 12.41666666
+ },
+ {
+  "code": "SN",
+  "name": "Senegal",
+  "demonym": "Senegalese",
+  "flagUrl": "https://flagcdn.com/w320/sn.png",
+  "latitude": 14,
+  "longitude": -14
+ },
+ {
+  "code": "SO",
+  "name": "Somalia",
+  "demonym": "Somali",
+  "flagUrl": "https://flagcdn.com/w320/so.png",
+  "latitude": 10,
+  "longitude": 49
+ },
+ {
+  "code": "SR",
+  "name": "Suriname",
+  "demonym": "Surinamer",
+  "flagUrl": "https://flagcdn.com/w320/sr.png",
+  "latitude": 4,
+  "longitude": -56
+ },
+ {
+  "code": "SS",
+  "name": "South Sudan",
+  "demonym": "South Sudanese",
+  "flagUrl": "https://flagcdn.com/w320/ss.png",
+  "latitude": 7,
+  "longitude": 30
+ },
+ {
+  "code": "ST",
+  "name": "Sao Tome and Principe",
+  "demonym": "Sao Tomean",
+  "flagUrl": "https://flagcdn.com/w320/st.png",
+  "latitude": 1,
+  "longitude": 7
+ },
+ {
+  "code": "SV",
+  "name": "El Salvador",
+  "demonym": "Salvadoran",
+  "flagUrl": "https://flagcdn.com/w320/sv.png",
+  "latitude": 13.83333333,
+  "longitude": -88.91666666
+ },
+ {
+  "code": "SX",
+  "name": "Sint Maarten (Dutch part)",
+  "demonym": "Dutch",
+  "flagUrl": "https://flagcdn.com/w320/sx.png",
+  "latitude": 18.033333,
+  "longitude": -63.05
+ },
+ {
+  "code": "SY",
+  "name": "Syrian Arab Republic",
+  "demonym": "Syrian",
+  "flagUrl": "https://flagcdn.com/w320/sy.png",
+  "latitude": 35,
+  "longitude": 38
+ },
+ {
+  "code": "SZ",
+  "name": "Swaziland",
+  "demonym": "Swazi",
+  "flagUrl": "https://flagcdn.com/w320/sz.png",
+  "latitude": -26.5,
+  "longitude": 31.5
+ },
+ {
+  "code": "TC",
+  "name": "Turks and Caicos Islands",
+  "demonym": "Turks and Caicos Islander",
+  "flagUrl": "https://flagcdn.com/w320/tc.png",
+  "latitude": 21.75,
+  "longitude": -71.58333333
+ },
+ {
+  "code": "TD",
+  "name": "Chad",
+  "demonym": "Chadian",
+  "flagUrl": "https://flagcdn.com/w320/td.png",
+  "latitude": 15,
+  "longitude": 19
+ },
+ {
+  "code": "TF",
+  "name": "French Southern Territories",
+  "demonym": "French",
+  "flagUrl": "https://flagcdn.com/w320/tf.png",
+  "latitude": -49.25,
+  "longitude": 69.167
+ },
+ {
+  "code": "TG",
+  "name": "Togo",
+  "demonym": "Togolese",
+  "flagUrl": "https://flagcdn.com/w320/tg.png",
+  "latitude": 8,
+  "longitude": 1.16666666
+ },
+ {
+  "code": "TH",
+  "name": "Thailand",
+  "demonym": "Thai",
+  "flagUrl": "https://flagcdn.com/w320/th.png",
+  "latitude": 15,
+  "longitude": 100
+ },
+ {
+  "code": "TJ",
+  "name": "Tajikistan",
+  "demonym": "Tadzhik",
+  "flagUrl": "https://flagcdn.com/w320/tj.png",
+  "latitude": 39,
+  "longitude": 71
+ },
+ {
+  "code": "TK",
+  "name": "Tokelau",
+  "demonym": "Tokelauan",
+  "flagUrl": "https://flagcdn.com/w320/tk.png",
+  "latitude": -9,
+  "longitude": -172
+ },
+ {
+  "code": "TL",
+  "name": "Timor-Leste",
+  "demonym": "East Timorese",
+  "flagUrl": "https://flagcdn.com/w320/tl.png",
+  "latitude": -8.83333333,
+  "longitude": 125.91666666
+ },
+ {
+  "code": "TM",
+  "name": "Turkmenistan",
+  "demonym": "Turkmen",
+  "flagUrl": "https://flagcdn.com/w320/tm.png",
+  "latitude": 40,
+  "longitude": 60
+ },
+ {
+  "code": "TN",
+  "name": "Tunisia",
+  "demonym": "Tunisian",
+  "flagUrl": "https://flagcdn.com/w320/tn.png",
+  "latitude": 34,
+  "longitude": 9
+ },
+ {
+  "code": "TO",
+  "name": "Tonga",
+  "demonym": "Tongan",
+  "flagUrl": "https://flagcdn.com/w320/to.png",
+  "latitude": -20,
+  "longitude": -175
+ },
+ {
+  "code": "TR",
+  "name": "Turkey",
+  "demonym": "Turkish",
+  "flagUrl": "https://flagcdn.com/w320/tr.png",
+  "latitude": 39,
+  "longitude": 35
+ },
+ {
+  "code": "TT",
+  "name": "Trinidad and Tobago",
+  "demonym": "Trinidadian",
+  "flagUrl": "https://flagcdn.com/w320/tt.png",
+  "latitude": 11,
+  "longitude": -61
+ },
+ {
+  "code": "TV",
+  "name": "Tuvalu",
+  "demonym": "Tuvaluan",
+  "flagUrl": "https://flagcdn.com/w320/tv.png",
+  "latitude": -8,
+  "longitude": 178
+ },
+ {
+  "code": "TW",
+  "name": "Taiwan",
+  "demonym": "Taiwanese",
+  "flagUrl": "https://flagcdn.com/w320/tw.png",
+  "latitude": 23.5,
+  "longitude": 121
+ },
+ {
+  "code": "TZ",
+  "name": "Tanzania, United Republic of",
+  "demonym": "Tanzanian",
+  "flagUrl": "https://flagcdn.com/w320/tz.png",
+  "latitude": -6,
+  "longitude": 35
+ },
+ {
+  "code": "UA",
+  "name": "Ukraine",
+  "demonym": "Ukrainian",
+  "flagUrl": "https://flagcdn.com/w320/ua.png",
+  "latitude": 49,
+  "longitude": 32
+ },
+ {
+  "code": "UG",
+  "name": "Uganda",
+  "demonym": "Ugandan",
+  "flagUrl": "https://flagcdn.com/w320/ug.png",
+  "latitude": 1,
+  "longitude": 32
+ },
+ {
+  "code": "UM",
+  "name": "United States Minor Outlying Islands",
+  "demonym": "American",
+  "flagUrl": "https://flagcdn.com/w320/um.png",
+  "latitude": null,
+  "longitude": null
+ },
+ {
+  "code": "US",
+  "name": "United States of America",
+  "demonym": "American",
+  "flagUrl": "https://flagcdn.com/w320/us.png",
+  "latitude": 38,
+  "longitude": -97
+ },
+ {
+  "code": "UY",
+  "name": "Uruguay",
+  "demonym": "Uruguayan",
+  "flagUrl": "https://flagcdn.com/w320/uy.png",
+  "latitude": -33,
+  "longitude": -56
+ },
+ {
+  "code": "UZ",
+  "name": "Uzbekistan",
+  "demonym": "Uzbekistani",
+  "flagUrl": "https://flagcdn.com/w320/uz.png",
+  "latitude": 41,
+  "longitude": 64
+ },
+ {
+  "code": "VA",
+  "name": "Vatican City",
+  "demonym": "Vatican",
+  "flagUrl": "https://flagcdn.com/w320/va.png",
+  "latitude": 41.9,
+  "longitude": 12.45
+ },
+ {
+  "code": "VC",
+  "name": "Saint Vincent and the Grenadines",
+  "demonym": "Saint Vincentian",
+  "flagUrl": "https://flagcdn.com/w320/vc.png",
+  "latitude": 13.25,
+  "longitude": -61.2
+ },
+ {
+  "code": "VE",
+  "name": "Venezuela (Bolivarian Republic of)",
+  "demonym": "Venezuelan",
+  "flagUrl": "https://flagcdn.com/w320/ve.png",
+  "latitude": 8,
+  "longitude": -66
+ },
+ {
+  "code": "VG",
+  "name": "Virgin Islands (British)",
+  "demonym": "Virgin Islander",
+  "flagUrl": "https://flagcdn.com/w320/vg.png",
+  "latitude": 18.431383,
+  "longitude": -64.62305
+ },
+ {
+  "code": "VI",
+  "name": "Virgin Islands (U.S.)",
+  "demonym": "Virgin Islander",
+  "flagUrl": "https://flagcdn.com/w320/vi.png",
+  "latitude": 18.34,
+  "longitude": -64.93
+ },
+ {
+  "code": "VN",
+  "name": "Vietnam",
+  "demonym": "Vietnamese",
+  "flagUrl": "https://flagcdn.com/w320/vn.png",
+  "latitude": 16.16666666,
+  "longitude": 107.83333333
+ },
+ {
+  "code": "VU",
+  "name": "Vanuatu",
+  "demonym": "Ni-Vanuatu",
+  "flagUrl": "https://flagcdn.com/w320/vu.png",
+  "latitude": -16,
+  "longitude": 167
+ },
+ {
+  "code": "WF",
+  "name": "Wallis and Futuna",
+  "demonym": "Wallis and Futuna Islander",
+  "flagUrl": "https://flagcdn.com/w320/wf.png",
+  "latitude": -13.3,
+  "longitude": -176.2
+ },
+ {
+  "code": "WS",
+  "name": "Samoa",
+  "demonym": "Samoan",
+  "flagUrl": "https://flagcdn.com/w320/ws.png",
+  "latitude": -13.58333333,
+  "longitude": -172.33333333
+ },
+ {
+  "code": "XK",
+  "name": "Republic of Kosovo",
+  "demonym": "Kosovar",
+  "flagUrl": "https://flagcdn.com/w320/xk.png",
+  "latitude": 42.666667,
+  "longitude": 21.166667
+ },
+ {
+  "code": "YE",
+  "name": "Yemen",
+  "demonym": "Yemeni",
+  "flagUrl": "https://flagcdn.com/w320/ye.png",
+  "latitude": 15,
+  "longitude": 48
+ },
+ {
+  "code": "YT",
+  "name": "Mayotte",
+  "demonym": "French",
+  "flagUrl": "https://flagcdn.com/w320/yt.png",
+  "latitude": -12.83333333,
+  "longitude": 45.16666666
+ },
+ {
+  "code": "ZA",
+  "name": "South Africa",
+  "demonym": "South African",
+  "flagUrl": "https://flagcdn.com/w320/za.png",
+  "latitude": -29,
+  "longitude": 24
+ },
+ {
+  "code": "ZM",
+  "name": "Zambia",
+  "demonym": "Zambian",
+  "flagUrl": "https://flagcdn.com/w320/zm.png",
+  "latitude": -15,
+  "longitude": 30
+ },
+ {
+  "code": "ZW",
+  "name": "Zimbabwe",
+  "demonym": "Zimbabwean",
+  "flagUrl": "https://flagcdn.com/w320/zw.png",
+  "latitude": -20,
+  "longitude": 30
+ }
+]

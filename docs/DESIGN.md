@@ -6,15 +6,15 @@ Working document: decisions taken, assumptions to confirm, and the roadmap.
 
 | Requirement | Plan | Status |
 |---|---|---|
-| Spring + PostgreSQL | Spring Boot 4.1, PostgreSQL | skeleton done |
-| 8+ tables with meaningful relations | see Domain model | todo |
-| At least one inheritance hierarchy | `ChatRoom` and `Message` hierarchies | todo |
+| Spring + PostgreSQL | Spring Boot 4.1, PostgreSQL | done |
+| 8+ tables with meaningful relations | 19 tables, see Domain model | done (entities) |
+| At least one inheritance hierarchy | `ChatRoom` and `Message` hierarchies (JOINED) | done (entities) |
 | User management with updatable profile image | users + image upload | todo |
 | Consistent REST APIs | DTO records, `ApiError` envelope, pagination | todo |
 | JWT auth, 3+ roles | `USER`, `MODERATOR`, `ADMIN` | todo |
 | Queries: filter, sort, aggregate, combined | see Queries | todo |
 | Validation and error handling | Bean Validation + `@RestControllerAdvice` | todo |
-| 2+ third-party APIs used in real logic | REST Countries, Nominatim, Cloudinary | todo |
+| 2+ third-party APIs used in real logic | apicountries.com (countries), Nominatim (regions, geocoding), Cloudinary (optional) | countries done |
 | GitHub repo + README | README written, repo created | partly |
 | Postman collection covering everything | built alongside each phase | todo |
 | Extras | WebSocket chat, GraphQL, rate limiting, statistics | later |
@@ -23,7 +23,8 @@ Working document: decisions taken, assumptions to confirm, and the roadmap.
 
 - `User`: email, password hash, name, surname, username, registration date, profile image URL, role, location settings
 - `UserLocation` (or embedded): real position (never exposed), **stored public position**, location mode, region, country
-- `Country`, `Region`: seeded from REST Countries; each has exactly one chat room (1:1)
+- `Country`: seeded at startup from apicountries.com (bundled snapshot if the API is down); each has exactly one chat room (1:1)
+- `Region`: created on demand, together with its chat room, when a user's position resolves to it (Nominatim); 1:1 with its chat room
 - `ChatRoom` (JOINED inheritance): `GlobalChatRoom`, `CountryChatRoom`, `RegionChatRoom`, `InterestChatRoom`
 - `Category`: interest categories (readers, IT, fitness, ...), used by `InterestChatRoom`
 - `Message` (JOINED inheritance): `RoomMessage` (in a room), `DirectMessage` (in a conversation)
@@ -63,7 +64,7 @@ The label next to a message author is computed from the author's location and th
 | Anonymous | any country or region chat | `Foreigner` |
 | Same country as the room | country chat | `Connational` |
 | Different country | country or region chat | `Foreigner` |
-| Same country, different region | region chat | demonym, e.g. `Italian` (REST Countries provides demonyms) |
+| Same country, different region | region chat | demonym, e.g. `Italian` (the countries API provides demonyms) |
 | Same region | region chat | `Local` |
 | Any non-anonymous author | global chat | their demonym (`Italian`) |
 | Anonymous | global chat | `Anonymous` |
@@ -79,7 +80,7 @@ Labels are computed when reading, so a user who switches to anonymous is hidden 
 ## Roadmap
 
 1. Skeleton (done): Maven, config, health, security stub
-2. Entities and seed data (countries, regions, rooms from REST Countries)
+2. Entities and seed data (done): 19 tables, global room, 250 countries with rooms, 12 interest categories with rooms
 3. Auth: register, login, JWT filter, roles
 4. Users and profile image (local storage or Cloudinary)
 5. Location modes, geocoding with Nominatim, nearby users
@@ -90,3 +91,10 @@ Labels are computed when reading, so a user who switches to anonymous is hidden 
 10. Statistics and complex queries, tests
 11. Extras: WebSocket, GraphQL, rate limiting
 12. Final README, Postman collection, oral preparation
+
+## Decisions log
+
+- **Countries source.** The legacy REST Countries API (v3.1) has been shut down and its v5 replacement needs an API key, which would make the project harder to run. Countries come from apicountries.com (no key) with a snapshot in `src/main/resources/seed/countries.json` as fallback.
+- **Regions are not pre-seeded.** The free datasets mix regions with provinces and metropolitan cities (Italy alone returns 100+ entries), which would create meaningless chat rooms. A region and its room are created the first time a user's position resolves to it.
+- **Seeding is idempotent.** It runs at every startup and only adds what is missing. `app.seed.enabled=false` turns it off (used by tests).
+- **Schema management.** `spring.jpa.hibernate.ddl-auto=update` while the model is evolving, as in the course. Switching to Flyway migrations is an option before the final delivery.
