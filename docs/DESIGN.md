@@ -10,13 +10,13 @@ Working document: decisions taken, assumptions to confirm, and the roadmap.
 | 8+ tables with meaningful relations | 19 tables, see Domain model | done (entities) |
 | At least one inheritance hierarchy | `ChatRoom` and `Message` hierarchies (JOINED) | done (entities) |
 | User management with updatable profile image | users + image upload | todo |
-| Consistent REST APIs | DTO records, `ApiError` envelope, pagination | todo |
-| JWT auth, 3+ roles | `USER`, `MODERATOR`, `ADMIN` | todo |
+| Consistent REST APIs | DTO records, `ApiError` envelope, pagination | in progress (errors done) |
+| JWT auth, 3+ roles | `USER`, `MODERATOR`, `ADMIN` | auth done, per-feature rules follow |
 | Queries: filter, sort, aggregate, combined | see Queries | todo |
-| Validation and error handling | Bean Validation + `@RestControllerAdvice` | todo |
+| Validation and error handling | Bean Validation + `@RestControllerAdvice` | done (extended per feature) |
 | 2+ third-party APIs used in real logic | apicountries.com (countries), Nominatim (regions, geocoding), Cloudinary (optional) | countries done |
 | GitHub repo + README | README written, repo created | partly |
-| Postman collection covering everything | built alongside each phase | todo |
+| Postman collection covering everything | built alongside each phase | started (auth) |
 | Extras | WebSocket chat, GraphQL, rate limiting, statistics | later |
 
 ## Domain model (draft)
@@ -81,7 +81,7 @@ Labels are computed when reading, so a user who switches to anonymous is hidden 
 
 1. Skeleton (done): Maven, config, health, security stub
 2. Entities and seed data (done): 19 tables, global room, 250 countries and ~3,860 regions with rooms, 12 interest categories with rooms
-3. Auth: register, login, JWT filter, roles
+3. Auth (done): register, login, JWT filter, roles, first admin from env, structured errors
 4. Users and profile image (local storage or Cloudinary)
 5. Location modes, geocoding with Nominatim, nearby users
 6. Rooms and messages (REST), badges, pagination
@@ -98,3 +98,8 @@ Labels are computed when reading, so a user who switches to anonymous is hidden 
 - **Regions come from GeoNames.** The admin1 codes file (CC BY 4.0) lists the first-level divisions of every country (Italy: its 20 regions; UK: England, Scotland, Wales, Northern Ireland). It is bundled in `src/main/resources/seed/regions.json` so seeding needs no network. Other free datasets mix regions with provinces and cities and would create meaningless rooms.
 - **Seeding is idempotent.** It runs at every startup and only adds what is missing. `app.seed.enabled=false` turns it off (used by tests).
 - **Schema management.** `spring.jpa.hibernate.ddl-auto=update` while the model is evolving, as in the course. Switching to Flyway migrations is an option before the final delivery.
+- **Roles are read from the database on every request**, not trusted from the token. A promotion, demotion or ban therefore applies immediately, at the cost of one indexed lookup per request.
+- **Same login error for unknown email and wrong password**, so the endpoint cannot be used to find registered emails.
+- **Registration can only create `USER`.** The first admin comes from `ADMIN_EMAIL` / `ADMIN_PASSWORD` at startup; further role changes will be an admin endpoint.
+- **New users start `ANONYMOUS`** with no location stored.
+- **English everywhere.** The locale is fixed to English so validation messages do not depend on the server's OS language.
