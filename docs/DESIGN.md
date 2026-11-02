@@ -24,7 +24,7 @@ Working document: decisions taken, assumptions to confirm, and the roadmap.
 - `User`: email, password hash, name, surname, username, registration date, profile image URL, role, location settings
 - `UserLocation` (or embedded): real position (never exposed), **stored public position**, location mode, region, country
 - `Country`: seeded at startup from apicountries.com (bundled snapshot if the API is down); each has exactly one chat room (1:1)
-- `Region`: created on demand, together with its chat room, when a user's position resolves to it (Nominatim); 1:1 with its chat room
+- `Region`: all ~3,860 first-level divisions seeded from the bundled GeoNames snapshot; each has exactly one chat room (1:1). If a geocoded region is not in the list it is created on demand together with its room
 - `ChatRoom` (JOINED inheritance): `GlobalChatRoom`, `CountryChatRoom`, `RegionChatRoom`, `InterestChatRoom`
 - `Category`: interest categories (readers, IT, fitness, ...), used by `InterestChatRoom`
 - `Message` (JOINED inheritance): `RoomMessage` (in a room), `DirectMessage` (in a conversation)
@@ -80,7 +80,7 @@ Labels are computed when reading, so a user who switches to anonymous is hidden 
 ## Roadmap
 
 1. Skeleton (done): Maven, config, health, security stub
-2. Entities and seed data (done): 19 tables, global room, 250 countries with rooms, 12 interest categories with rooms
+2. Entities and seed data (done): 19 tables, global room, 250 countries and ~3,860 regions with rooms, 12 interest categories with rooms
 3. Auth: register, login, JWT filter, roles
 4. Users and profile image (local storage or Cloudinary)
 5. Location modes, geocoding with Nominatim, nearby users
@@ -95,6 +95,6 @@ Labels are computed when reading, so a user who switches to anonymous is hidden 
 ## Decisions log
 
 - **Countries source.** The legacy REST Countries API (v3.1) has been shut down and its v5 replacement needs an API key, which would make the project harder to run. Countries come from apicountries.com (no key) with a snapshot in `src/main/resources/seed/countries.json` as fallback.
-- **Regions are not pre-seeded.** The free datasets mix regions with provinces and metropolitan cities (Italy alone returns 100+ entries), which would create meaningless chat rooms. A region and its room are created the first time a user's position resolves to it.
+- **Regions come from GeoNames.** The admin1 codes file (CC BY 4.0) lists the first-level divisions of every country (Italy: its 20 regions; UK: England, Scotland, Wales, Northern Ireland). It is bundled in `src/main/resources/seed/regions.json` so seeding needs no network. Other free datasets mix regions with provinces and cities and would create meaningless rooms.
 - **Seeding is idempotent.** It runs at every startup and only adds what is missing. `app.seed.enabled=false` turns it off (used by tests).
 - **Schema management.** `spring.jpa.hibernate.ddl-auto=update` while the model is evolving, as in the course. Switching to Flyway migrations is an option before the final delivery.

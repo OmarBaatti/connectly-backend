@@ -3,6 +3,8 @@ package com.connectly.seed;
 import com.connectly.chat.*;
 import com.connectly.geo.Country;
 import com.connectly.geo.CountryRepository;
+import com.connectly.geo.Region;
+import com.connectly.geo.RegionRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
@@ -17,10 +19,9 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
- * Makes sure the fixed part of the data exists at startup: the global room, every country with
- * its chat room, and the interest categories with theirs. Safe to run many times.
- * Regions are not seeded: they are created with their chat room the first time a user's
- * position resolves to them.
+ * Makes sure the fixed part of the data exists at startup: the global room, every country and
+ * every region with its chat room, and the interest categories with theirs. Safe to run many
+ * times: it only adds what is missing.
  */
 @Component
 @RequiredArgsConstructor
@@ -44,6 +45,9 @@ public class DataSeeder implements ApplicationRunner {
     private final CountryDataProvider countryDataProvider;
     private final CountryRepository countryRepository;
     private final CountryChatRoomRepository countryChatRoomRepository;
+    private final RegionDataProvider regionDataProvider;
+    private final RegionRepository regionRepository;
+    private final RegionChatRoomRepository regionChatRoomRepository;
     private final GlobalChatRoomRepository globalChatRoomRepository;
     private final CategoryRepository categoryRepository;
     private final InterestChatRoomRepository interestChatRoomRepository;
@@ -65,6 +69,7 @@ public class DataSeeder implements ApplicationRunner {
         transactionTemplate.executeWithoutResult(status -> {
             seedGlobalRoom();
             seedCountries(countries);
+            seedRegions();
             seedCategories();
         });
     }
@@ -97,6 +102,34 @@ public class DataSeeder implements ApplicationRunner {
         countryChatRoomRepository.saveAll(rooms);
         if (!rooms.isEmpty()) {
             log.info("Created {} country chat rooms", rooms.size());
+        }
+    }
+
+    private void seedRegions() {
+        Map<String, Country> countriesByCode = countryRepository.findAll().stream()
+                .collect(Collectors.toMap(Country::getCode, c -> c));
+        Set<String> existing = regionRepository.findAllWithCountry().stream()
+                .map(r -> r.getCountry().getCode() + "|" + r.getName())
+                .collect(Collectors.toSet());
+        List<Region> created = regionDataProvider.load().stream()
+                .filter(r -> countriesByCode.containsKey(r.countryCode()))
+                .filter(r -> !existing.contains(r.countryCode() + "|" + r.name()))
+                .map(r -> new Region(r.name(), countriesByCode.get(r.countryCode())))
+                .toList();
+        regionRepository.saveAll(created);
+        if (!created.isEmpty()) {
+            log.info("Created {} regions", created.size());
+        }
+
+        // Every region must have exactly one chat room, also if an earlier run stopped halfway.
+        Set<Long> withRoom = regionChatRoomRepository.findAllRegionIds();
+        List<RegionChatRoom> rooms = regionRepository.findAll().stream()
+                .filter(region -> !withRoom.contains(region.getId()))
+                .map(RegionChatRoom::new)
+                .toList();
+        regionChatRoomRepository.saveAll(rooms);
+        if (!rooms.isEmpty()) {
+            log.info("Created {} region chat rooms", rooms.size());
         }
     }
 

@@ -2,6 +2,7 @@ package com.connectly.seed;
 
 import com.connectly.chat.*;
 import com.connectly.geo.CountryRepository;
+import com.connectly.geo.RegionRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -20,6 +21,10 @@ class DataSeederTest {
     @Autowired
     CountryChatRoomRepository countryChatRoomRepository;
     @Autowired
+    RegionRepository regionRepository;
+    @Autowired
+    RegionChatRoomRepository regionChatRoomRepository;
+    @Autowired
     GlobalChatRoomRepository globalChatRoomRepository;
     @Autowired
     CategoryRepository categoryRepository;
@@ -33,6 +38,13 @@ class DataSeederTest {
         assertThat(globalChatRoomRepository.count()).isEqualTo(1);
         assertThat(countryRepository.count()).isGreaterThan(200);
         assertThat(countryChatRoomRepository.count()).isEqualTo(countryRepository.count());
+        assertThat(regionRepository.count()).isGreaterThan(3000);
+        assertThat(regionChatRoomRepository.count()).isEqualTo(regionRepository.count());
+        assertThat(regionRepository.findAllWithCountry())
+                .filteredOn(r -> r.getCountry().getCode().equals("IT"))
+                .extracting(r -> r.getName())
+                .hasSize(20)
+                .contains("Lombardy", "Lazio", "Tuscany");
         assertThat(categoryRepository.count()).isGreaterThan(0);
         assertThat(interestChatRoomRepository.count()).isEqualTo(categoryRepository.count());
         assertThat(countryRepository.findByCode("IT")).hasValueSatisfying(
@@ -44,11 +56,13 @@ class DataSeederTest {
         seeder.seed();
         long countries = countryRepository.count();
         long rooms = countryChatRoomRepository.count();
+        long regions = regionRepository.count();
 
         seeder.seed();
 
         assertThat(countryRepository.count()).isEqualTo(countries);
         assertThat(countryChatRoomRepository.count()).isEqualTo(rooms);
+        assertThat(regionRepository.count()).isEqualTo(regions);
         assertThat(globalChatRoomRepository.count()).isEqualTo(1);
     }
 }

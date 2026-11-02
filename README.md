@@ -59,7 +59,7 @@ account to run the project. Switch to `cloudinary` by filling in the three keys.
 
 ## Startup data
 
-On first start the app creates the global chat room, the 250 countries (each with its chat room, fetched from apicountries.com with a bundled fallback) and the interest categories with their rooms. Running it again changes nothing.
+On first start the app creates the global chat room, the 250 countries (fetched from apicountries.com with a bundled fallback) and about 3,860 regions (bundled GeoNames data), each with its chat room, and the interest categories with their rooms. Running it again changes nothing.
 
 ## Tests
 
@@ -72,3 +72,7 @@ Tests need the configured PostgreSQL database to be reachable.
 ## Features
 
 Planned, see [docs/DESIGN.md](docs/DESIGN.md) for the full list and roadmap.
+
+## Credits
+
+Region names come from [GeoNames](https://www.geonames.org), licensed under CC BY 4.0.
