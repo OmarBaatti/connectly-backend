@@ -5,6 +5,7 @@ import com.connectly.common.ForbiddenException;
 import com.connectly.common.NotFoundException;
 import com.connectly.common.UnauthorizedException;
 import com.connectly.moderation.BanRepository;
+import com.connectly.ratelimit.LoginAttemptTracker;
 import com.connectly.security.JwtService;
 import com.connectly.user.User;
 import com.connectly.user.UserLocation;
@@ -25,6 +26,7 @@ public class AuthService {
     private final BanRepository banRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
+    private final LoginAttemptTracker loginAttempts;
 
     @Transactional
     public AuthResponse register(RegisterRequest request) {
@@ -45,10 +47,16 @@ public class AuthService {
 
     @Transactional(readOnly = true)
     public AuthResponse login(LoginRequest request) {
-        User user = userRepository.findByEmail(normalizeEmail(request.email()))
+        String email = normalizeEmail(request.email());
+        loginAttempts.ensureNotBlocked(email);
+        User user = userRepository.findByEmail(email)
                 .filter(u -> passwordEncoder.matches(request.password(), u.getPasswordHash()))
                 // Same message for unknown email and wrong password, so emails cannot be probed.
-                .orElseThrow(() -> new UnauthorizedException("Invalid email or password"));
+                .orElseThrow(() -> {
+                    loginAttempts.recordFailure(email);
+                    return new UnauthorizedException("Invalid email or password");
+                });
+        loginAttempts.clear(email);
         if (banRepository.existsByUserIdAndLiftedAtIsNull(user.getId())) {
             throw new ForbiddenException("This account is banned");
         }

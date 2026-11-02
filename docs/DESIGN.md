@@ -13,7 +13,7 @@ Working document: decisions taken, assumptions to confirm, and the roadmap.
 | Consistent REST APIs | DTO records, `ApiError` envelope, pagination | in progress (errors, page and cursor pagination done) |
 | JWT auth, 3+ roles | `USER`, `MODERATOR`, `ADMIN` | done (URL rules, rank checks, per-owner checks) |
 | Queries: filter, sort, aggregate, combined | nearby (haversine), room search, inbox (LATERAL), reaction counts, user search with computed columns, and seven statistics endpoints (GROUP BY, COUNT DISTINCT, generate_series, scalar subqueries) | done |
-| Validation and error handling | Bean Validation + `@RestControllerAdvice` | done (extended per feature) |
+| Validation and error handling | Bean Validation + `@RestControllerAdvice` | done |
 | 2+ third-party APIs used in real logic | apicountries.com (countries), Nominatim (regions, geocoding), Cloudinary (optional) | countries, Nominatim done; Cloudinary written, untested without keys |
 | GitHub repo + README | README written, repo created | partly |
 | Postman collection covering everything | built alongside each phase | started (auth) |
@@ -88,7 +88,7 @@ Labels are computed when reading, so a user who switches to anonymous is hidden 
 7. DMs, friends, reactions, reports (done)
 8. Moderation (done): mute, ban, report queue, user search, roles, categories
 9. Statistics and complex queries (done)
-10. Global error handling and validation pass, security hardening
+10. Security hardening (done): CORS, rate limiting, security headers, Swagger authorization, dead-code and secrets sweep
 11. Extras: WebSocket, GraphQL, rate limiting
 12. Final README, Postman collection, oral preparation
 
@@ -137,3 +137,10 @@ Labels are computed when reading, so a user who switches to anonymous is hidden 
 - **"Last N days" is a rolling window of N x 24 hours** for rankings, and N calendar days (today included) for daily series.
 - **Public statistics are aggregates only.** The country statistics count just users who chose to show a location (anonymous users are excluded), and the top-poster list leaves out banned users.
 - **Two dashboards for staff.** The moderation one shows the report backlog, how old the oldest report is, average resolution time and each moderator's workload; the admin one shows platform totals, role and privacy-mode distribution, and 30-day growth.
+- **Rate limiting is a sliding window kept in memory.** No extra dependency and easy to explain: each key remembers its recent hit times and is refused once it has `limit` of them inside the window; refused requests do not extend the block. The cost is that counters are per process (a second server would need a shared store such as Redis) and are lost on restart.
+- **Who is limited by what.** Login and registration by client address (there is no user yet), everything else by user with the address as fallback. A general 600 per minute rule sits behind the specific ones. Preflight requests are never counted.
+- **Per-account login lockout.** Five failures for one email in 15 minutes block further logins for that email, correct password included, until the oldest failure ages out; success clears the count. The known cost is that someone can lock a known email on purpose; the alternative is unlimited password guessing from many addresses.
+- **`X-Forwarded-For` is ignored by default.** Trusting it when no proxy sets it would let any client pick its own address and dodge the limits, so it needs `TRUST_FORWARD_HEADERS=true`.
+- **CORS without credentials.** The token travels in the Authorization header, so cookies and CSRF tokens are not involved and credentials stay disabled. `Retry-After` is exposed so a frontend can read it.
+- **Strict content policy for the API, relaxed for Swagger.** JSON responses never load anything, so `default-src 'none'` costs nothing; Swagger UI needs inline scripts, so only its paths are exempt.
+- **Not done on purpose:** refresh tokens (access tokens simply expire after an hour) and token revocation lists (a ban is checked on every request instead).

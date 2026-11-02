@@ -28,7 +28,7 @@ import java.util.concurrent.atomic.AtomicInteger;
  * Shared setup for tests that go through the whole stack: real database, MockMvc, and a
  * rollback after every test. Images are written under {@code target/} instead of {@code uploads/}.
  */
-@SpringBootTest(properties = {"app.seed.enabled=false", "app.storage.local-dir=target/test-uploads"})
+@SpringBootTest(properties = {"app.seed.enabled=false", "app.rate-limit.enabled=false", "app.storage.local-dir=target/test-uploads"})
 @AutoConfigureMockMvc
 @Transactional
 public abstract class IntegrationTestBase {

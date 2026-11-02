@@ -122,7 +122,7 @@
                 "register"
               ]
             },
-            "description": "Creates a USER account and returns a JWT. Email is case-insensitive. Password: 8-72 characters with at least one letter and one digit. Username: 3-30 letters, digits or underscore. Errors: 400 validation (violations list), 409 email or username already used."
+            "description": "Creates a USER account and returns a JWT. Email is case-insensitive. Password: 8-72 characters with at least one letter and one digit. Username: 3-30 letters, digits or underscore. Errors: 400 validation (violations list), 409 email or username already used. Rate limited: 10 registrations per hour per address (429 with a Retry-After header)."
           }
         },
         {
@@ -166,7 +166,7 @@
                 "login"
               ]
             },
-            "description": "Returns a JWT valid for the configured lifetime (default 60 minutes). Errors: 401 wrong email or password (same message for both), 403 banned account."
+            "description": "Returns a JWT valid for the configured lifetime (default 60 minutes). Errors: 401 wrong email or password (same message for both), 403 banned account. Rate limited: 10 attempts per minute per address, and 5 wrong passwords lock that email's logins for up to 15 minutes (429 with a Retry-After header)."
           }
         },
         {

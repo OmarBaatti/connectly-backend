@@ -166,7 +166,8 @@ class LocationIntegrationTest extends IntegrationTestBase {
 
         when(geocoder.reverse(any(GeoPoint.class))).thenReturn(new ResolvedPlace("ZZ", "Brand New Region"));
         put(second, "REGION_ONLY", MILAN).andExpect(status().isOk());
-        Region created = regionRepository.findByCountryAndName(testland, "Brand New Region").orElseThrow();
+        Region created = regionRepository.findByCountry(testland).stream()
+                .filter(region -> region.getName().equals("Brand New Region")).findFirst().orElseThrow();
         assertThat(regionChatRoomRepository.findAllRegionIds()).contains(created.getId());
         assertThat(regionRepository.count()).isEqualTo(regionsBefore + 1);
     }

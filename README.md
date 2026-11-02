@@ -7,7 +7,7 @@ region only, or fully anonymous.
 
 Final project for the Backend Programming course (Spring + PostgreSQL).
 
-> Status: domain model, authentication, profiles, location privacy, rooms, messages, friends, private messages, reactions, reports, moderator and admin tools and statistics are in place; hardening and extras come next. Features are added phase by phase, see [docs/DESIGN.md](docs/DESIGN.md).
+> Status: domain model, authentication, profiles, location privacy, rooms, messages, friends, private messages, reactions, reports, moderator and admin tools and statistics and security hardening are in place; optional extras and final polish remain. Features are added phase by phase, see [docs/DESIGN.md](docs/DESIGN.md).
 
 ## Tech stack
 
@@ -54,6 +54,10 @@ Final project for the Backend Programming course (Spring + PostgreSQL).
 | `STORAGE_PROVIDER` | no | `local` | `local` (saves to `uploads/`) or `cloudinary` |
 | `ADMIN_EMAIL` / `ADMIN_PASSWORD` | no | - | If both are set, an `ADMIN` account is created at startup (password at least 8 characters) |
 | `ADMIN_USERNAME` | no | `admin` | Username of that account |
+| `CORS_ALLOWED_ORIGINS` | no | `http://localhost:3000,http://localhost:5173` | Browser origins allowed to call the API |
+| `RATE_LIMIT_ENABLED` | no | `true` | Switch rate limiting off (tests only) |
+| `TRUST_FORWARD_HEADERS` | no | `false` | Trust `X-Forwarded-For`; only behind a proxy you control |
+| `SWAGGER_ENABLED` | no | `true` | Set `false` in production to hide Swagger UI |
 | `PUBLIC_BASE_URL` | no | `http://localhost:8080` | Address clients use to reach the server; builds image URLs |
 | `CLOUDINARY_CLOUD_NAME` / `CLOUDINARY_API_KEY` / `CLOUDINARY_API_SECRET` | only for `cloudinary` | - | Cloudinary credentials |
 
@@ -85,6 +89,18 @@ By default images are saved in the `uploads/` folder and served at `/files/profi
 | `ADMIN` | everything a moderator can, plus change roles and manage interest categories |
 
 You can only mute or ban someone who ranks below you: moderators handle users, admins handle users and moderators, and nobody sanctions an admin or themselves.
+
+## Security
+
+- **Passwords** are hashed with BCrypt; registration limits them to 8-72 characters with a letter and a digit.
+- **JWT** (HS512) with an expiry; the signing secret must be at least 32 characters or the app refuses to start. Roles and bans are checked against the database on every request, so a ban or demotion applies at once.
+- **Authorization** by URL (`/api/moderation/**`, `/api/admin/**`) and again inside the services (rank rules, ownership checks). Private conversations answer "not found" to outsiders.
+- **Input validation** on every request body and parameter, with one error format and no stack traces or SQL in responses.
+- **Rate limiting** (per address for login and registration, per user for chat, reactions, reports, uploads and location): over the limit you get `429` with a `Retry-After` header. Five wrong passwords for the same email lock that account's logins for up to 15 minutes. Counters are kept in memory, so a multi-server deployment would need a shared store.
+- **CORS** allows only the origins in `CORS_ALLOWED_ORIGINS`, with no credentials (the token travels in the `Authorization` header).
+- **Security headers** on every response: `Content-Security-Policy` (`default-src 'none'`), `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`, `Cache-Control: no-store` and HSTS over HTTPS. Swagger UI is exempt from the strict content policy only.
+- **Uploads** are checked by their real bytes (JPEG, PNG, GIF, WebP), limited to 5 MB, stored under server-generated names; SVG is refused.
+- **Secrets** live in `.env` (never committed) or real environment variables; `.env.example` has placeholders only.
 
 ## Badges
 
