@@ -1,25 +1,25 @@
 # Connectly design notes
 
-Working document: decisions taken, assumptions to confirm, and the roadmap.
+Decisions taken and the reasons behind them, the status against the exam requirements, and what was left out on purpose.
 
 ## Exam requirements checklist
 
 | Requirement | Plan | Status |
 |---|---|---|
 | Spring + PostgreSQL | Spring Boot 4.1, PostgreSQL | done |
-| 8+ tables with meaningful relations | 19 tables, see Domain model | done (entities) |
-| At least one inheritance hierarchy | `ChatRoom` and `Message` hierarchies (JOINED) | done (entities) |
+| 8+ tables with meaningful relations | 19 tables, see Domain model | done |
+| At least one inheritance hierarchy | `ChatRoom` and `Message` hierarchies (JOINED) | done |
 | User management with updatable profile image | users + image upload | done |
-| Consistent REST APIs | DTO records, `ApiError` envelope, pagination | in progress (errors, page and cursor pagination done) |
+| Consistent REST APIs | DTO records, one error format, page and cursor pagination, Swagger | done |
 | JWT auth, 3+ roles | `USER`, `MODERATOR`, `ADMIN` | done (URL rules, rank checks, per-owner checks) |
 | Queries: filter, sort, aggregate, combined | nearby (haversine), room search, inbox (LATERAL), reaction counts, user search with computed columns, and seven statistics endpoints (GROUP BY, COUNT DISTINCT, generate_series, scalar subqueries) | done |
 | Validation and error handling | Bean Validation + `@RestControllerAdvice` | done |
-| 2+ third-party APIs used in real logic | apicountries.com (countries), Nominatim (regions, geocoding), Cloudinary (optional) | countries, Nominatim done; Cloudinary written, untested without keys |
-| GitHub repo + README | README written, repo created | partly |
-| Postman collection covering everything | built alongside each phase | started (auth) |
+| 2+ third-party APIs used in real logic | apicountries.com (countries), Nominatim (regions, geocoding), Cloudinary (optional) | done: countries and Nominatim run for real; Cloudinary is written against the official SDK but was never run against an account (no keys) |
+| GitHub repo + README | README with overview, run instructions (Docker and local), variables, features | done |
+| Postman collection covering everything | 92 requests that run top to bottom with three users; verified with Newman, also against a fresh Docker deployment | done |
 | Extras | GraphQL, rate limiting, statistics | done (WebSocket chat skipped) |
 
-## Domain model (draft)
+## Domain model
 
 - `User`: email, password hash, name, surname, username, registration date, profile image URL, role, location settings
 - `UserLocation` (or embedded): real position (never exposed), **stored public position**, location mode, region, country
@@ -71,7 +71,7 @@ The label next to a message author is computed from the author's location and th
 
 Labels are computed when reading, so a user who switches to anonymous is hidden in old messages too.
 
-## Open assumptions
+## Assumptions made along the way
 
 - A mute targets a person and applies everywhere (not per room).
 - Interest chats are global only for now; the model leaves room for per-country interest chats later.
@@ -90,7 +90,7 @@ Labels are computed when reading, so a user who switches to anonymous is hidden 
 9. Statistics and complex queries (done)
 10. Security hardening (done): CORS, rate limiting, security headers, Swagger authorization, dead-code and secrets sweep
 11. Extras (GraphQL done; WebSocket not planned)
-12. Final README, Postman collection, oral preparation
+12. Docker, end-to-end Postman run, final README (done)
 
 ## Decisions log
 
@@ -153,3 +153,9 @@ Labels are computed when reading, so a user who switches to anonymous is hidden 
 - **Query depth is limited to 10** (graphql-java's `MaxQueryDepthInstrumentation`) and every list argument has a cap, since GraphQL lets a client shape the query.
 - **Known cost:** fetching `messages` for many rooms in one query runs one query per room (the classic N+1). Page size caps and the depth limit bound it; a `@BatchMapping` would remove it if it ever mattered.
 - **No subscriptions.** Live updates would need WebSocket support, which was left out of scope.
+- **The Postman collection is a story, not a list.** It runs top to bottom with three people (main user, second user, admin), because many features need two parties (a friend request must be accepted by the recipient, a message cannot be reported by its author, moderation needs someone to sanction). Each request carries the right token through per-request or per-folder authorization, names and e-mails are generated per run, and requests that destroy something (delete message, cancel request) work on a throwaway copy so later steps keep their data.
+- **The collection was run, not just written.** Newman executed it against the live app, which found two real problems (a fixed username that broke the second run, and an order in which a delete came before a read that needed the data). The final collection passed three runs in a row against one database and once against a brand-new database in Docker.
+- **Docker.** A multi-stage `Dockerfile` (JDK to build, JRE to run, as a normal user) and a `docker-compose.yml` with PostgreSQL and the app. The database waits for its health check before the app starts, is not published to the host, and the settings come from the same `.env` file as a local run. The placeholders in `.env.example` are enough to start the stack, which was checked.
+- **Tests need a database.** The integration tests run against the real PostgreSQL from `.env` and roll back, instead of an embedded database, so native SQL (haversine, LATERAL, generate_series) is tested for real. The cost is that `./mvnw test` needs that database to be reachable; Testcontainers would remove the requirement.
+- **Hibernate manages the schema** (`ddl-auto=update`), as in the course. Flyway migrations would be the next step for a real deployment. On an empty database the log shows harmless warnings about constraints that do not exist yet.
+- **Left out on purpose:** WebSocket chat and GraphQL subscriptions (not in the course), refresh tokens, a shared store for rate limits, an unread counter for private messages, e-mail verification and password reset (they need a mail service).

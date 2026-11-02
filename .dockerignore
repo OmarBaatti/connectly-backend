@@ -1,0 +1,10 @@
+# Keep secrets, build output and local files out of the image build context.
+.env
+.git
+.idea
+target
+uploads
+run.log
+*.zip
+docs
+postman

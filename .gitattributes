@@ -1,2 +1,6 @@
 /mvnw text eol=lf
 *.cmd text eol=crlf
+
+# Docker files must keep Unix line endings even when checked out on Windows
+Dockerfile text eol=lf
+*.yml text eol=lf

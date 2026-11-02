@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "Connectly API",
-    "description": "Requests for every implemented feature. Set the collection variable `baseUrl` if the server is not on localhost:8080. Run \"Login\" (or \"Register\") first: it stores the JWT in `token`, which the other requests send automatically.",
+    "description": "Every implemented feature, in the order a first-time user would try it. Use the Collection Runner (Run collection) to play it from top to bottom, or open requests one by one. Three people take part: the main user (registered by the first request), a second user (registered by \"Register second user\") and the admin. Each request already uses the right token, saved by the login requests into the collection variables token, otherToken and adminToken.\n\nBefore the first run: start the app, and set the collection variables adminEmail and adminPassword to the ADMIN_EMAIL and ADMIN_PASSWORD from your .env file. Names and e-mails are generated for every run, so the collection can be run again. Registration and login are rate limited (10 registrations per hour per address); if you hit the limit, wait or start the app with RATE_LIMIT_ENABLED=false.\n\nOpen {{baseUrl}}/swagger-ui.html for the REST documentation and {{baseUrl}}/graphiql for GraphQL.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -14,6 +14,26 @@
       "value": ""
     },
     {
+      "key": "otherToken",
+      "value": ""
+    },
+    {
+      "key": "adminToken",
+      "value": ""
+    },
+    {
+      "key": "userEmail",
+      "value": ""
+    },
+    {
+      "key": "username",
+      "value": ""
+    },
+    {
+      "key": "userPassword",
+      "value": "Passw0rd123"
+    },
+    {
       "key": "adminEmail",
       "value": "admin@example.com"
     },
@@ -22,7 +42,19 @@
       "value": "change-me-too"
     },
     {
+      "key": "runId",
+      "value": ""
+    },
+    {
       "key": "userId",
+      "value": ""
+    },
+    {
+      "key": "otherUserId",
+      "value": ""
+    },
+    {
+      "key": "targetUserId",
       "value": ""
     },
     {
@@ -34,7 +66,7 @@
       "value": ""
     },
     {
-      "key": "otherUserId",
+      "key": "tempMessageId",
       "value": ""
     },
     {
@@ -50,11 +82,11 @@
       "value": ""
     },
     {
-      "key": "reportId",
+      "key": "tempDmId",
       "value": ""
     },
     {
-      "key": "targetUserId",
+      "key": "reportId",
       "value": ""
     },
     {
@@ -80,18 +112,30 @@
           "name": "Register",
           "event": [
             {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const run = Date.now().toString(36);",
+                  "pm.collectionVariables.set('runId', run);",
+                  "pm.collectionVariables.set('userEmail', 'mario.' + run + '@example.com');",
+                  "pm.collectionVariables.set('username', 'mario_' + run);"
+                ]
+              }
+            },
+            {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('201 Created', () => pm.response.to.have.status(201));",
+                  "pm.test('201', () => pm.response.to.have.status(201));",
                   "const body = pm.response.json();",
                   "pm.test('returns a token and no password data', () => {",
                   "  pm.expect(body.token).to.be.a('string');",
                   "  pm.expect(JSON.stringify(body)).to.not.include('passwordHash');",
                   "});",
                   "pm.collectionVariables.set('token', body.token);",
-                  "pm.collectionVariables.set('userId', pm.response.json().user.id);"
+                  "pm.collectionVariables.set('userId', body.user.id);"
                 ]
               }
             }
@@ -109,7 +153,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"email\": \"mario.rossi@example.com\",\n  \"username\": \"mario_rossi\",\n  \"password\": \"Passw0rd123\",\n  \"firstName\": \"Mario\",\n  \"lastName\": \"Rossi\"\n}"
+              "raw": "{\n  \"email\": \"{{userEmail}}\",\n  \"username\": \"{{username}}\",\n  \"password\": \"{{userPassword}}\",\n  \"firstName\": \"Mario\",\n  \"lastName\": \"Rossi\"\n}"
             },
             "url": {
               "raw": "{{baseUrl}}/api/auth/register",
@@ -122,7 +166,7 @@
                 "register"
               ]
             },
-            "description": "Creates a USER account and returns a JWT. Email is case-insensitive. Password: 8-72 characters with at least one letter and one digit. Username: 3-30 letters, digits or underscore. Errors: 400 validation (violations list), 409 email or username already used. Rate limited: 10 registrations per hour per address (429 with a Retry-After header)."
+            "description": "Creates the main user with a generated e-mail and username and saves the token. Creates a USER account; e-mail is case-insensitive. Password: 8-72 characters with at least one letter and one digit. Username: 3-30 letters, digits or underscore. Errors: 400 validation (violations list), 409 e-mail or username already used. Rate limited."
           }
         },
         {
@@ -153,7 +197,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"email\": \"mario.rossi@example.com\",\n  \"password\": \"Passw0rd123\"\n}"
+              "raw": "{\n  \"email\": \"{{userEmail}}\",\n  \"password\": \"{{userPassword}}\"\n}"
             },
             "url": {
               "raw": "{{baseUrl}}/api/auth/login",
@@ -170,6 +214,63 @@
           }
         },
         {
+          "name": "Register second user",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const run = pm.collectionVariables.get('runId') || Date.now().toString(36);",
+                  "pm.collectionVariables.set('otherEmail', 'luigi.' + run + '@example.com');",
+                  "pm.collectionVariables.set('otherUsername', 'luigi_' + run);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('201', () => pm.response.to.have.status(201));",
+                  "const body = pm.response.json();",
+                  "pm.collectionVariables.set('otherToken', body.token);",
+                  "pm.collectionVariables.set('otherUserId', body.user.id);",
+                  "pm.collectionVariables.set('targetUserId', body.user.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{otherEmail}}\",\n  \"username\": \"{{otherUsername}}\",\n  \"password\": \"{{userPassword}}\",\n  \"firstName\": \"Luigi\",\n  \"lastName\": \"Verdi\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "register"
+              ]
+            },
+            "description": "Creates a second user (the friend, the recipient of private messages, the reporter and the target of moderation in the folders below) and saves otherToken, otherUserId and targetUserId."
+          }
+        },
+        {
           "name": "Login as admin",
           "event": [
             {
@@ -177,10 +278,9 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('200', () => pm.response.to.have.status(200));",
                   "pm.test('is ADMIN', () => pm.expect(pm.response.json().user.role).to.eql('ADMIN'));",
-                  "pm.collectionVariables.set('token', pm.response.json().token);",
-                  "pm.collectionVariables.set('userId', pm.response.json().user.id);"
+                  "pm.collectionVariables.set('adminToken', pm.response.json().token);"
                 ]
               }
             }
@@ -211,7 +311,7 @@
                 "login"
               ]
             },
-            "description": "Uses the ADMIN_EMAIL / ADMIN_PASSWORD from the .env file. Set the collection variables adminEmail and adminPassword to match."
+            "description": "Logs in the admin account created at startup from ADMIN_EMAIL / ADMIN_PASSWORD in your .env file and saves adminToken. Set the collection variables adminEmail and adminPassword to those values first."
           }
         },
         {
@@ -231,7 +331,19 @@
               ]
             },
             "description": "Returns the authenticated user. 401 without a valid token."
-          }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.test('is the logged-in user', () => pm.expect(pm.response.json().id).to.eql(Number(pm.collectionVariables.get('userId'))));"
+                ]
+              }
+            }
+          ]
         }
       ]
     },
@@ -291,9 +403,9 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"firstName\": \"Mario\",\n  \"lastName\": \"Bianchi\",\n  \"username\": \"mario_b\"\n}"
+              "raw": "{\n  \"firstName\": \"Mario\",\n  \"lastName\": \"Bianchi\",\n  \"username\": \"{{username}}x\"\n}"
             },
-            "description": "Partial update: send only the fields to change. Errors: 400 invalid or blank value, 409 username taken."
+            "description": "Partial update: send only the fields to change. Here the username gets an extra letter (generated for each run so the request can be repeated). Errors: 400 invalid or blank value, 409 username taken."
           },
           "event": [
             {
@@ -331,9 +443,9 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"currentPassword\": \"Passw0rd123\",\n  \"newPassword\": \"NewPassw0rd456\"\n}"
+              "raw": "{\n  \"currentPassword\": \"{{userPassword}}\",\n  \"newPassword\": \"NewPassw0rd456\"\n}"
             },
-            "description": "Requires the current password. 204 on success, 400 if the current password is wrong or the new one is weak. Tokens already issued stay valid until they expire."
+            "description": "Requires the current password. 204 on success; the collection then remembers the new password. 400 if the current password is wrong or the new one is weak. Tokens already issued stay valid until they expire."
           },
           "event": [
             {
@@ -341,7 +453,8 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('204', () => pm.response.to.have.status(204));"
+                  "pm.test('204', () => pm.response.to.have.status(204));",
+                  "pm.collectionVariables.set('userPassword', 'NewPassw0rd456');"
                 ]
               }
             }
@@ -358,7 +471,7 @@
                 {
                   "key": "file",
                   "type": "file",
-                  "src": []
+                  "src": "sample-avatar.png"
                 }
               ]
             },
@@ -374,7 +487,7 @@
                 "profile-image"
               ]
             },
-            "description": "multipart/form-data with a `file` part: JPEG, PNG, GIF or WebP, max 5 MB. The type is checked from the file's bytes. Returns the user with `profileImageUrl`; open that URL (no token needed) to view the image. Select a file in the Body tab before sending."
+            "description": "multipart/form-data with a `file` part: JPEG, PNG, GIF or WebP, max 5 MB, checked from the file's bytes. The sample image postman/sample-avatar.png is preselected; if Postman cannot find it, pick it (or any image) in the Body tab. Returns the user with `profileImageUrl`; open that URL (no token needed) to view the image."
           },
           "event": [
             {
@@ -610,37 +723,6 @@
           ]
         },
         {
-          "name": "Delete location",
-          "request": {
-            "method": "DELETE",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/users/me/location",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "users",
-                "me",
-                "location"
-              ]
-            },
-            "description": "Erases everything stored about your position and sets the mode to ANONYMOUS."
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('204', () => pm.response.to.have.status(204));"
-                ]
-              }
-            }
-          ]
-        },
-        {
           "name": "People nearby",
           "request": {
             "method": "GET",
@@ -725,6 +807,37 @@
                   "  pm.response.to.have.status(400);",
                   "  pm.expect(pm.response.json().violations.length).to.be.above(0);",
                   "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Delete location",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/users/me/location",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "me",
+                "location"
+              ]
+            },
+            "description": "Erases everything stored about your position and sets the mode to ANONYMOUS."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('204', () => pm.response.to.have.status(204));"
                 ]
               }
             }
@@ -1146,38 +1259,6 @@
           ]
         },
         {
-          "name": "Delete message",
-          "request": {
-            "method": "DELETE",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/rooms/{{roomId}}/messages/{{messageId}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "rooms",
-                "{{roomId}}",
-                "messages",
-                "{{messageId}}"
-              ]
-            },
-            "description": "The author can delete their own message; moderators and admins can delete anyone's (403 otherwise). Deleted messages disappear from listings."
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('204', () => pm.response.to.have.status(204));"
-                ]
-              }
-            }
-          ]
-        },
-        {
           "name": "Post blank message (400)",
           "request": {
             "method": "POST",
@@ -1214,6 +1295,79 @@
                   "  pm.response.to.have.status(400);",
                   "  pm.expect(pm.response.json().violations[0].field).to.eql('content');",
                   "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Post a message to delete",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/rooms/{{roomId}}/messages",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "rooms",
+                "{{roomId}}",
+                "messages"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"content\": \"This one will be deleted.\"\n}"
+            },
+            "description": "A second message, so that the delete request below has something to remove while the first one stays for the reactions, reports and moderation steps. Saves tempMessageId."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('201', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('tempMessageId', pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Delete message",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/rooms/{{roomId}}/messages/{{tempMessageId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "rooms",
+                "{{roomId}}",
+                "messages",
+                "{{tempMessageId}}"
+              ]
+            },
+            "description": "The author can delete their own message; moderators and admins can delete anyone's (403 otherwise). Deleted messages disappear from listings."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('204', () => pm.response.to.have.status(204));"
                 ]
               }
             }
@@ -1265,50 +1419,6 @@
           ]
         },
         {
-          "name": "Incoming requests",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/friends/requests?direction=INCOMING&page=0&size=20",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "friends",
-                "requests"
-              ],
-              "query": [
-                {
-                  "key": "direction",
-                  "value": "INCOMING"
-                },
-                {
-                  "key": "page",
-                  "value": "0"
-                },
-                {
-                  "key": "size",
-                  "value": "20"
-                }
-              ]
-            },
-            "description": "Pending requests sent to you (`direction=OUTGOING` for the ones you sent)."
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('200', () => pm.response.to.have.status(200));"
-                ]
-              }
-            }
-          ]
-        },
-        {
           "name": "Outgoing requests",
           "request": {
             "method": "GET",
@@ -1344,6 +1454,60 @@
           ]
         },
         {
+          "name": "Incoming requests",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/friends/requests?direction=INCOMING&page=0&size=20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "friends",
+                "requests"
+              ],
+              "query": [
+                {
+                  "key": "direction",
+                  "value": "INCOMING"
+                },
+                {
+                  "key": "page",
+                  "value": "0"
+                },
+                {
+                  "key": "size",
+                  "value": "20"
+                }
+              ]
+            },
+            "description": "Run as the second user: the pending requests sent to them.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{otherToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
           "name": "Accept request",
           "request": {
             "method": "POST",
@@ -1361,7 +1525,17 @@
                 "accept"
               ]
             },
-            "description": "Only the recipient can accept (404 for anyone else). Log in as the recipient first."
+            "description": "Run as the second user: only the recipient can accept (404 for anyone else).",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{otherToken}}",
+                  "type": "string"
+                }
+              ]
+            }
           },
           "event": [
             {
@@ -1370,37 +1544,6 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('200', () => pm.response.to.have.status(200));"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "name": "Cancel or decline request",
-          "request": {
-            "method": "DELETE",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/friends/requests/{{requestId}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "friends",
-                "requests",
-                "{{requestId}}"
-              ]
-            },
-            "description": "The sender cancels, the recipient declines; either way the request is removed."
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('204', () => pm.response.to.have.status(204));"
                 ]
               }
             }
@@ -1462,6 +1605,77 @@
               ]
             },
             "description": "Either side can end a friendship."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('204', () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Send friend request (again)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/friends/requests",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "friends",
+                "requests"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": \"{{otherUserId}}\"\n}"
+            },
+            "description": "After removing the friend, asks again so that cancelling a pending request can be shown. Saves requestId."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('201', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('requestId', pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Cancel or decline request",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/friends/requests/{{requestId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "friends",
+                "requests",
+                "{{requestId}}"
+              ]
+            },
+            "description": "The sender cancels, the recipient declines; either way the request is removed."
           },
           "event": [
             {
@@ -1678,12 +1892,53 @@
           ]
         },
         {
+          "name": "Send another private message (to delete)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/conversations/{{conversationId}}/messages",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "conversations",
+                "{{conversationId}}",
+                "messages"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"content\": \"This one will be deleted.\"\n}"
+            },
+            "description": "A second private message so the delete request has something to remove. Saves tempDmId."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('201', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('tempDmId', pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
           "name": "Delete private message",
           "request": {
             "method": "DELETE",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/conversations/{{conversationId}}/messages/{{dmId}}",
+              "raw": "{{baseUrl}}/api/conversations/{{conversationId}}/messages/{{tempDmId}}",
               "host": [
                 "{{baseUrl}}"
               ],
@@ -1692,7 +1947,7 @@
                 "conversations",
                 "{{conversationId}}",
                 "messages",
-                "{{dmId}}"
+                "{{tempDmId}}"
               ]
             },
             "description": "Author only."
@@ -1938,7 +2193,17 @@
               "mode": "raw",
               "raw": "{\n  \"reason\": \"Insulting other users\"\n}"
             },
-            "description": "Flags a message for moderators. 400 for your own message, 409 if you already have an open report on it, 404 if it does not exist or was deleted. Saves `reportId`."
+            "description": "Flags a message for moderators. 400 for your own message, 409 if you already have an open report on it, 404 if it does not exist or was deleted. Saves `reportId`. Run as the second user, because you cannot report your own message.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{otherToken}}",
+                  "type": "string"
+                }
+              ]
+            }
           },
           "event": [
             {
@@ -1982,7 +2247,17 @@
               "mode": "raw",
               "raw": "{\n  \"reason\": \"Threatening me\"\n}"
             },
-            "description": "The recipient can report a private message; it is the only way a moderator ever sees one."
+            "description": "The recipient can report a private message; it is the only way a moderator ever sees one. Run as the second user, the recipient.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{otherToken}}",
+                  "type": "string"
+                }
+              ]
+            }
           },
           "event": [
             {
@@ -2022,7 +2297,17 @@
                 }
               ]
             },
-            "description": "The reports you made, newest first, with their status."
+            "description": "The reports you made, newest first, with their status.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{otherToken}}",
+                  "type": "string"
+                }
+              ]
+            }
           },
           "event": [
             {
@@ -2031,6 +2316,693 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Statistics",
+      "item": [
+        {
+          "name": "Most active rooms",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/stats/rooms/top?days=7&type=GLOBAL&limit=10",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "stats",
+                "rooms",
+                "top"
+              ],
+              "query": [
+                {
+                  "key": "days",
+                  "value": "7"
+                },
+                {
+                  "key": "type",
+                  "value": "GLOBAL"
+                },
+                {
+                  "key": "limit",
+                  "value": "10"
+                }
+              ]
+            },
+            "description": "Rooms ranked by messages in the last `days` days (1-90, a rolling window of 24-hour days), with the number of distinct authors and the last message time. `type` is optional (GLOBAL, COUNTRY, REGION, INTEREST); `limit` is 1-100. Deleted messages never count. Delete the parameters you do not need."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.test('is a list', () => pm.expect(pm.response.json()).to.be.an('array'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Room activity per day",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/stats/rooms/{{roomId}}/activity?days=30",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "stats",
+                "rooms",
+                "{{roomId}}",
+                "activity"
+              ],
+              "query": [
+                {
+                  "key": "days",
+                  "value": "30"
+                }
+              ]
+            },
+            "description": "Messages and distinct authors per day (UTC) for one room, today included. Days with no messages are present with zeros, so the series can be charted as it is. `days` is 1-90. 404 for an unknown room."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.test('is a list', () => pm.expect(pm.response.json()).to.be.an('array'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Top posters",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/stats/users/top?days=7&limit=10",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "stats",
+                "users",
+                "top"
+              ],
+              "query": [
+                {
+                  "key": "days",
+                  "value": "7"
+                },
+                {
+                  "key": "limit",
+                  "value": "10"
+                }
+              ]
+            },
+            "description": "Users ranked by room messages in the window, with the number of rooms they wrote in. Banned users are left out."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.test('is a list', () => pm.expect(pm.response.json()).to.be.an('array'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Community by country",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/stats/countries?limit=20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "stats",
+                "countries"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "20"
+                }
+              ]
+            },
+            "description": "Per country: users who show a location (anonymous users are not counted) and messages in the country chat. Countries with neither are left out."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.test('is a list', () => pm.expect(pm.response.json()).to.be.an('array'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "My statistics",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/stats/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "stats",
+                "me"
+              ]
+            },
+            "description": "Your own numbers: messages (rooms and private), reactions given and received, friends, first message date, your three favourite rooms and the emoji you receive most."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.test('has favourites', () => pm.expect(pm.response.json()).to.have.property('favoriteRooms'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Moderation dashboard",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/moderation/stats",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "moderation",
+                "stats"
+              ]
+            },
+            "description": "Moderator or admin only. Open report backlog and the age of the oldest, reports opened and closed in the last 7 days, average resolution time (hours, last 30 days), active mutes and bans, sanctions in the last 7 days, the five most reported users and each moderator's workload over 30 days.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.test('has the backlog', () => pm.expect(pm.response.json()).to.have.property('openReports'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Platform overview",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/stats",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "stats"
+              ]
+            },
+            "description": "Admin only. Users in total, new in 7 and 30 days, by role and by location mode (how many chose shifted, region only or anonymous), banned users, messages in total / 24 hours / 7 days, reactions, friendships, conversations, rooms with and without messages, and 30-day daily series of sign-ups and messages.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.test('30-day series', () => pm.expect(pm.response.json().newUsersPerDay.length).to.eql(30));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "GraphQL",
+      "description": "One endpoint, POST /graphql, with the same Bearer token as the REST API. GraphQL answers HTTP 200 even for failures: look at the `errors` array (extensions.classification and extensions.code tell what went wrong). Open {{baseUrl}}/graphiql in a browser for an interactive playground and the schema documentation.",
+      "item": [
+        {
+          "name": "Me (with lazy statistics)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "graphql",
+              "graphql": {
+                "query": "query Me {\n  me {\n    id\n    username\n    email\n    role\n    registeredAt\n    stats {\n      roomMessages\n      directMessages\n      friends\n      favoriteRooms { name messages }\n    }\n  }\n}",
+                "variables": ""
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/graphql",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "graphql"
+              ]
+            },
+            "description": "`stats` is only computed because it is asked for: remove it and the statistics query never runs."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('no GraphQL errors', () => pm.expect(pm.response.json().errors).to.be.undefined);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Rooms of every kind (interface + fragments)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "graphql",
+              "graphql": {
+                "query": "query Rooms($type: RoomType, $text: String, $country: String) {\n  rooms(type: $type, text: $text, countryCode: $country, sort: NAME, size: 5) {\n    totalElements\n    totalPages\n    content {\n      __typename\n      id\n      name\n      messageCount\n      lastMessageAt\n      ... on CountryRoom { country { code name flagUrl } }\n      ... on RegionRoom { regionName country { code name } }\n      ... on InterestRoom { categoryName }\n    }\n  }\n}",
+                "variables": "{\n  \"type\": \"REGION\",\n  \"text\": \"\",\n  \"country\": \"IT\"\n}"
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/graphql",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "graphql"
+              ]
+            },
+            "description": "`Room` is a GraphQL interface with four concrete types (GlobalRoom, CountryRoom, RegionRoom, InterestRoom), like the room hierarchy in the database. Fragments (`... on RegionRoom`) pick the fields specific to each kind. Variables are optional: set a value to null to skip that filter."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('no GraphQL errors', () => pm.expect(pm.response.json().errors).to.be.undefined);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Room with messages, badges and reactions (one request)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "graphql",
+              "graphql": {
+                "query": "query Room($id: ID!, $before: ID) {\n  room(id: $id) {\n    __typename\n    name\n    messageCount\n    ... on GlobalRoom { messages(size: 5, before: $before) { ...page } }\n    ... on CountryRoom { messages(size: 5, before: $before) { ...page } }\n    ... on RegionRoom { messages(size: 5, before: $before) { ...page } }\n    ... on InterestRoom { messages(size: 5, before: $before) { ...page } }\n  }\n}\n\nfragment page on MessagePage {\n  hasMore\n  nextBefore\n  content {\n    id\n    content\n    createdAt\n    author { username badge { type label } }\n    reactions { emoji count reactedByMe }\n  }\n}",
+                "variables": "{\n  \"id\": \"{{roomId}}\"\n}"
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/graphql",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "graphql"
+              ]
+            },
+            "description": "The REST API needs several calls for this. Set the collection variable `roomId` first (run \"Global room\" in Rooms). Use `nextBefore` as the `before` variable to get older messages."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('no GraphQL errors', () => pm.expect(pm.response.json().errors).to.be.undefined);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Post a message",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "graphql",
+              "graphql": {
+                "query": "mutation Post($input: PostMessageInput!) {\n  postMessage(input: $input) {\n    id\n    content\n    author { username badge { label } }\n  }\n}",
+                "variables": "{\n  \"input\": {\n    \"roomId\": \"{{roomId}}\",\n    \"content\": \"Hello from GraphQL!\"\n  }\n}"
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/graphql",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "graphql"
+              ]
+            },
+            "description": "Same rules as REST: validation, mutes and the chat rate limit (shared with REST)."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('no GraphQL errors', () => pm.expect(pm.response.json().errors).to.be.undefined);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Post several messages (batch mutation)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "graphql",
+              "graphql": {
+                "query": "mutation Batch($input: [PostMessageInput!]!) {\n  postMessages(input: $input) {\n    id\n    content\n    roomId\n  }\n}",
+                "variables": "{\n  \"input\": [\n    {\n      \"roomId\": \"{{roomId}}\",\n      \"content\": \"First\"\n    },\n    {\n      \"roomId\": \"{{roomId}}\",\n      \"content\": \"Second\"\n    }\n  ]\n}"
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/graphql",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "graphql"
+              ]
+            },
+            "description": "1 to 10 messages in one request, posted one by one (not atomic)."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('no GraphQL errors', () => pm.expect(pm.response.json().errors).to.be.undefined);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Search (union of people and rooms)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "graphql",
+              "graphql": {
+                "query": "query Search($text: String!) {\n  search(text: $text, limit: 5) {\n    __typename\n    ... on UserHit { id username }\n    ... on GlobalRoom { name }\n    ... on CountryRoom { name }\n    ... on RegionRoom { name regionName }\n    ... on InterestRoom { name categoryName }\n  }\n}",
+                "variables": "{\n  \"text\": \"lom\"\n}"
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/graphql",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "graphql"
+              ]
+            },
+            "description": "`SearchResult` is a union: a result can be a person or any kind of room."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('no GraphQL errors', () => pm.expect(pm.response.json().errors).to.be.undefined);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Top rooms and a room's daily activity",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "graphql",
+              "graphql": {
+                "query": "query Stats($roomId: ID!) {\n  topRooms(days: 7, limit: 5) { id name type messages authors lastMessageAt }\n  roomActivity(roomId: $roomId, days: 7) { date messages authors }\n  categories { id name roomId }\n}",
+                "variables": "{\n  \"roomId\": \"{{roomId}}\"\n}"
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/graphql",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "graphql"
+              ]
+            },
+            "description": "Several independent queries in one round trip."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('no GraphQL errors', () => pm.expect(pm.response.json().errors).to.be.undefined);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Public profile of a user",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "graphql",
+              "graphql": {
+                "query": "query User($id: ID!) {\n  user(id: $id) {\n    username\n    firstName\n    role\n    location { mode countryName regionName latitude longitude }\n  }\n}",
+                "variables": "{\n  \"id\": \"{{userId}}\"\n}"
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/graphql",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "graphql"
+              ]
+            },
+            "description": "Only what strangers may see. The schema has no email field on User, so asking for one is rejected."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('no GraphQL errors', () => pm.expect(pm.response.json().errors).to.be.undefined);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update profile",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "graphql",
+              "graphql": {
+                "query": "mutation Update($input: UpdateProfileInput!) {\n  updateProfile(input: $input) {\n    username\n    firstName\n    lastName\n  }\n}",
+                "variables": "{\n  \"input\": {\n    \"firstName\": \"Mario\"\n  }\n}"
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/graphql",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "graphql"
+              ]
+            },
+            "description": "Omitted fields are not changed."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('no GraphQL errors', () => pm.expect(pm.response.json().errors).to.be.undefined);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "React to a message",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "graphql",
+              "graphql": {
+                "query": "mutation React($roomId: ID!, $messageId: ID!, $emoji: String!) {\n  reactToMessage(roomId: $roomId, messageId: $messageId, emoji: $emoji) {\n    emoji\n    count\n    reactedByMe\n  }\n}",
+                "variables": "{\n  \"roomId\": \"{{roomId}}\",\n  \"messageId\": \"{{messageId}}\",\n  \"emoji\": \"\\ud83d\\udc4d\"\n}"
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/graphql",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "graphql"
+              ]
+            },
+            "description": "Only the emoji in GET /api/reactions are accepted."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('no GraphQL errors', () => pm.expect(pm.response.json().errors).to.be.undefined);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Error example: unknown room (NOT_FOUND)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "graphql",
+              "graphql": {
+                "query": "mutation {\n  postMessage(input: {roomId: 999999999, content: \"x\"}) { id }\n}",
+                "variables": ""
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/graphql",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "graphql"
+              ]
+            },
+            "description": "HTTP stays 200; the failure is in `errors[0].extensions` (classification NOT_FOUND, status 404)."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('error with classification', () => {",
+                  "  const e = pm.response.json().errors[0];",
+                  "  pm.expect(e.extensions.classification).to.eql('NOT_FOUND');",
+                  "  pm.expect(e.extensions.status).to.eql(404);",
+                  "});"
                 ]
               }
             }
@@ -2455,6 +3427,51 @@
           ]
         },
         {
+          "name": "Report queue (next open report)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/moderation/reports?status=OPEN&page=0&size=20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "moderation",
+                "reports"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "OPEN"
+                },
+                {
+                  "key": "page",
+                  "value": "0"
+                },
+                {
+                  "key": "size",
+                  "value": "20"
+                }
+              ]
+            },
+            "description": "Reads the queue again after resolving, to pick the next open report for the dismiss request."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "const c = pm.response.json().content; if (c.length) { pm.collectionVariables.set('reportId', c[0].id); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
           "name": "Dismiss report",
           "request": {
             "method": "POST",
@@ -2487,7 +3504,17 @@
             }
           ]
         }
-      ]
+      ],
+      "auth": {
+        "type": "bearer",
+        "bearer": [
+          {
+            "key": "token",
+            "value": "{{adminToken}}",
+            "type": "string"
+          }
+        ]
+      }
     },
     {
       "name": "Admin",
@@ -2585,7 +3612,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Chess\",\n  \"description\": \"Openings, puzzles and tournaments\"\n}"
+              "raw": "{\n  \"name\": \"Chess {{runId}}\",\n  \"description\": \"Openings, puzzles and tournaments\"\n}"
             },
             "description": "Admin only. Also creates the category's global chat room. Names are unique ignoring case (409). Saves `categoryId`."
           },
@@ -2626,7 +3653,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Chess & Go\",\n  \"description\": \"Board games of strategy\"\n}"
+              "raw": "{\n  \"name\": \"Chess and Go {{runId}}\",\n  \"description\": \"Board games of strategy\"\n}"
             },
             "description": "Admin only. The category's chat room is renamed with it."
           },
@@ -2673,674 +3700,17 @@
             }
           ]
         }
-      ]
-    },
-    {
-      "name": "Statistics",
-      "item": [
-        {
-          "name": "Most active rooms",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/stats/rooms/top?days=7&type=GLOBAL&limit=10",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "stats",
-                "rooms",
-                "top"
-              ],
-              "query": [
-                {
-                  "key": "days",
-                  "value": "7"
-                },
-                {
-                  "key": "type",
-                  "value": "GLOBAL"
-                },
-                {
-                  "key": "limit",
-                  "value": "10"
-                }
-              ]
-            },
-            "description": "Rooms ranked by messages in the last `days` days (1-90, a rolling window of 24-hour days), with the number of distinct authors and the last message time. `type` is optional (GLOBAL, COUNTRY, REGION, INTEREST); `limit` is 1-100. Deleted messages never count. Delete the parameters you do not need."
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('200', () => pm.response.to.have.status(200));",
-                  "pm.test('is a list', () => pm.expect(pm.response.json()).to.be.an('array'));"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "name": "Room activity per day",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/stats/rooms/{{roomId}}/activity?days=30",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "stats",
-                "rooms",
-                "{{roomId}}",
-                "activity"
-              ],
-              "query": [
-                {
-                  "key": "days",
-                  "value": "30"
-                }
-              ]
-            },
-            "description": "Messages and distinct authors per day (UTC) for one room, today included. Days with no messages are present with zeros, so the series can be charted as it is. `days` is 1-90. 404 for an unknown room."
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('200', () => pm.response.to.have.status(200));",
-                  "pm.test('is a list', () => pm.expect(pm.response.json()).to.be.an('array'));"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "name": "Top posters",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/stats/users/top?days=7&limit=10",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "stats",
-                "users",
-                "top"
-              ],
-              "query": [
-                {
-                  "key": "days",
-                  "value": "7"
-                },
-                {
-                  "key": "limit",
-                  "value": "10"
-                }
-              ]
-            },
-            "description": "Users ranked by room messages in the window, with the number of rooms they wrote in. Banned users are left out."
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('200', () => pm.response.to.have.status(200));",
-                  "pm.test('is a list', () => pm.expect(pm.response.json()).to.be.an('array'));"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "name": "Community by country",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/stats/countries?limit=20",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "stats",
-                "countries"
-              ],
-              "query": [
-                {
-                  "key": "limit",
-                  "value": "20"
-                }
-              ]
-            },
-            "description": "Per country: users who show a location (anonymous users are not counted) and messages in the country chat. Countries with neither are left out."
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('200', () => pm.response.to.have.status(200));",
-                  "pm.test('is a list', () => pm.expect(pm.response.json()).to.be.an('array'));"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "name": "My statistics",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/stats/me",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "stats",
-                "me"
-              ]
-            },
-            "description": "Your own numbers: messages (rooms and private), reactions given and received, friends, first message date, your three favourite rooms and the emoji you receive most."
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('200', () => pm.response.to.have.status(200));",
-                  "pm.test('has favourites', () => pm.expect(pm.response.json()).to.have.property('favoriteRooms'));"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "name": "Moderation dashboard",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/moderation/stats",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "moderation",
-                "stats"
-              ]
-            },
-            "description": "Moderator or admin only. Open report backlog and the age of the oldest, reports opened and closed in the last 7 days, average resolution time (hours, last 30 days), active mutes and bans, sanctions in the last 7 days, the five most reported users and each moderator's workload over 30 days."
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('200', () => pm.response.to.have.status(200));",
-                  "pm.test('has the backlog', () => pm.expect(pm.response.json()).to.have.property('openReports'));"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "name": "Platform overview",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/admin/stats",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "admin",
-                "stats"
-              ]
-            },
-            "description": "Admin only. Users in total, new in 7 and 30 days, by role and by location mode (how many chose shifted, region only or anonymous), banned users, messages in total / 24 hours / 7 days, reactions, friendships, conversations, rooms with and without messages, and 30-day daily series of sign-ups and messages."
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('200', () => pm.response.to.have.status(200));",
-                  "pm.test('30-day series', () => pm.expect(pm.response.json().newUsersPerDay.length).to.eql(30));"
-                ]
-              }
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "name": "GraphQL",
-      "description": "One endpoint, POST /graphql, with the same Bearer token as the REST API. GraphQL answers HTTP 200 even for failures: look at the `errors` array (extensions.classification and extensions.code tell what went wrong). Open {{baseUrl}}/graphiql in a browser for an interactive playground and the schema documentation.",
-      "item": [
-        {
-          "name": "Me (with lazy statistics)",
-          "request": {
-            "method": "POST",
-            "header": [],
-            "body": {
-              "mode": "graphql",
-              "graphql": {
-                "query": "query Me {\n  me {\n    id\n    username\n    email\n    role\n    registeredAt\n    stats {\n      roomMessages\n      directMessages\n      friends\n      favoriteRooms { name messages }\n    }\n  }\n}",
-                "variables": ""
-              }
-            },
-            "url": {
-              "raw": "{{baseUrl}}/graphql",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "graphql"
-              ]
-            },
-            "description": "`stats` is only computed because it is asked for: remove it and the statistics query never runs."
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
-                  "pm.test('no GraphQL errors', () => pm.expect(pm.response.json().errors).to.be.undefined);"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "name": "Rooms of every kind (interface + fragments)",
-          "request": {
-            "method": "POST",
-            "header": [],
-            "body": {
-              "mode": "graphql",
-              "graphql": {
-                "query": "query Rooms($type: RoomType, $text: String, $country: String) {\n  rooms(type: $type, text: $text, countryCode: $country, sort: NAME, size: 5) {\n    totalElements\n    totalPages\n    content {\n      __typename\n      id\n      name\n      messageCount\n      lastMessageAt\n      ... on CountryRoom { country { code name flagUrl } }\n      ... on RegionRoom { regionName country { code name } }\n      ... on InterestRoom { categoryName }\n    }\n  }\n}",
-                "variables": "{\n  \"type\": \"REGION\",\n  \"text\": \"\",\n  \"country\": \"IT\"\n}"
-              }
-            },
-            "url": {
-              "raw": "{{baseUrl}}/graphql",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "graphql"
-              ]
-            },
-            "description": "`Room` is a GraphQL interface with four concrete types (GlobalRoom, CountryRoom, RegionRoom, InterestRoom), like the room hierarchy in the database. Fragments (`... on RegionRoom`) pick the fields specific to each kind. Variables are optional: set a value to null to skip that filter."
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
-                  "pm.test('no GraphQL errors', () => pm.expect(pm.response.json().errors).to.be.undefined);"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "name": "Room with messages, badges and reactions (one request)",
-          "request": {
-            "method": "POST",
-            "header": [],
-            "body": {
-              "mode": "graphql",
-              "graphql": {
-                "query": "query Room($id: ID!, $before: ID) {\n  room(id: $id) {\n    __typename\n    name\n    messageCount\n    ... on GlobalRoom { messages(size: 5, before: $before) { ...page } }\n    ... on CountryRoom { messages(size: 5, before: $before) { ...page } }\n    ... on RegionRoom { messages(size: 5, before: $before) { ...page } }\n    ... on InterestRoom { messages(size: 5, before: $before) { ...page } }\n  }\n}\n\nfragment page on MessagePage {\n  hasMore\n  nextBefore\n  content {\n    id\n    content\n    createdAt\n    author { username badge { type label } }\n    reactions { emoji count reactedByMe }\n  }\n}",
-                "variables": "{\n  \"id\": \"{{roomId}}\"\n}"
-              }
-            },
-            "url": {
-              "raw": "{{baseUrl}}/graphql",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "graphql"
-              ]
-            },
-            "description": "The REST API needs several calls for this. Set the collection variable `roomId` first (run \"Global room\" in Rooms). Use `nextBefore` as the `before` variable to get older messages."
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
-                  "pm.test('no GraphQL errors', () => pm.expect(pm.response.json().errors).to.be.undefined);"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "name": "Post a message",
-          "request": {
-            "method": "POST",
-            "header": [],
-            "body": {
-              "mode": "graphql",
-              "graphql": {
-                "query": "mutation Post($input: PostMessageInput!) {\n  postMessage(input: $input) {\n    id\n    content\n    author { username badge { label } }\n  }\n}",
-                "variables": "{\n  \"input\": {\n    \"roomId\": \"{{roomId}}\",\n    \"content\": \"Hello from GraphQL!\"\n  }\n}"
-              }
-            },
-            "url": {
-              "raw": "{{baseUrl}}/graphql",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "graphql"
-              ]
-            },
-            "description": "Same rules as REST: validation, mutes and the chat rate limit (shared with REST)."
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
-                  "pm.test('no GraphQL errors', () => pm.expect(pm.response.json().errors).to.be.undefined);"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "name": "Post several messages (batch mutation)",
-          "request": {
-            "method": "POST",
-            "header": [],
-            "body": {
-              "mode": "graphql",
-              "graphql": {
-                "query": "mutation Batch($input: [PostMessageInput!]!) {\n  postMessages(input: $input) {\n    id\n    content\n    roomId\n  }\n}",
-                "variables": "{\n  \"input\": [\n    {\n      \"roomId\": \"{{roomId}}\",\n      \"content\": \"First\"\n    },\n    {\n      \"roomId\": \"{{roomId}}\",\n      \"content\": \"Second\"\n    }\n  ]\n}"
-              }
-            },
-            "url": {
-              "raw": "{{baseUrl}}/graphql",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "graphql"
-              ]
-            },
-            "description": "1 to 10 messages in one request, posted one by one (not atomic)."
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
-                  "pm.test('no GraphQL errors', () => pm.expect(pm.response.json().errors).to.be.undefined);"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "name": "Search (union of people and rooms)",
-          "request": {
-            "method": "POST",
-            "header": [],
-            "body": {
-              "mode": "graphql",
-              "graphql": {
-                "query": "query Search($text: String!) {\n  search(text: $text, limit: 5) {\n    __typename\n    ... on UserHit { id username }\n    ... on GlobalRoom { name }\n    ... on CountryRoom { name }\n    ... on RegionRoom { name regionName }\n    ... on InterestRoom { name categoryName }\n  }\n}",
-                "variables": "{\n  \"text\": \"lom\"\n}"
-              }
-            },
-            "url": {
-              "raw": "{{baseUrl}}/graphql",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "graphql"
-              ]
-            },
-            "description": "`SearchResult` is a union: a result can be a person or any kind of room."
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
-                  "pm.test('no GraphQL errors', () => pm.expect(pm.response.json().errors).to.be.undefined);"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "name": "Top rooms and a room's daily activity",
-          "request": {
-            "method": "POST",
-            "header": [],
-            "body": {
-              "mode": "graphql",
-              "graphql": {
-                "query": "query Stats($roomId: ID!) {\n  topRooms(days: 7, limit: 5) { id name type messages authors lastMessageAt }\n  roomActivity(roomId: $roomId, days: 7) { date messages authors }\n  categories { id name roomId }\n}",
-                "variables": "{\n  \"roomId\": \"{{roomId}}\"\n}"
-              }
-            },
-            "url": {
-              "raw": "{{baseUrl}}/graphql",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "graphql"
-              ]
-            },
-            "description": "Several independent queries in one round trip."
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
-                  "pm.test('no GraphQL errors', () => pm.expect(pm.response.json().errors).to.be.undefined);"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "name": "Public profile of a user",
-          "request": {
-            "method": "POST",
-            "header": [],
-            "body": {
-              "mode": "graphql",
-              "graphql": {
-                "query": "query User($id: ID!) {\n  user(id: $id) {\n    username\n    firstName\n    role\n    location { mode countryName regionName latitude longitude }\n  }\n}",
-                "variables": "{\n  \"id\": \"{{userId}}\"\n}"
-              }
-            },
-            "url": {
-              "raw": "{{baseUrl}}/graphql",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "graphql"
-              ]
-            },
-            "description": "Only what strangers may see. The schema has no email field on User, so asking for one is rejected."
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
-                  "pm.test('no GraphQL errors', () => pm.expect(pm.response.json().errors).to.be.undefined);"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "name": "Update profile",
-          "request": {
-            "method": "POST",
-            "header": [],
-            "body": {
-              "mode": "graphql",
-              "graphql": {
-                "query": "mutation Update($input: UpdateProfileInput!) {\n  updateProfile(input: $input) {\n    username\n    firstName\n    lastName\n  }\n}",
-                "variables": "{\n  \"input\": {\n    \"firstName\": \"Mario\"\n  }\n}"
-              }
-            },
-            "url": {
-              "raw": "{{baseUrl}}/graphql",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "graphql"
-              ]
-            },
-            "description": "Omitted fields are not changed."
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
-                  "pm.test('no GraphQL errors', () => pm.expect(pm.response.json().errors).to.be.undefined);"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "name": "React to a message",
-          "request": {
-            "method": "POST",
-            "header": [],
-            "body": {
-              "mode": "graphql",
-              "graphql": {
-                "query": "mutation React($roomId: ID!, $messageId: ID!, $emoji: String!) {\n  reactToMessage(roomId: $roomId, messageId: $messageId, emoji: $emoji) {\n    emoji\n    count\n    reactedByMe\n  }\n}",
-                "variables": "{\n  \"roomId\": \"{{roomId}}\",\n  \"messageId\": \"{{messageId}}\",\n  \"emoji\": \"\\ud83d\\udc4d\"\n}"
-              }
-            },
-            "url": {
-              "raw": "{{baseUrl}}/graphql",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "graphql"
-              ]
-            },
-            "description": "Only the emoji in GET /api/reactions are accepted."
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
-                  "pm.test('no GraphQL errors', () => pm.expect(pm.response.json().errors).to.be.undefined);"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "name": "Error example: unknown room (NOT_FOUND)",
-          "request": {
-            "method": "POST",
-            "header": [],
-            "body": {
-              "mode": "graphql",
-              "graphql": {
-                "query": "mutation {\n  postMessage(input: {roomId: 999999999, content: \"x\"}) { id }\n}",
-                "variables": ""
-              }
-            },
-            "url": {
-              "raw": "{{baseUrl}}/graphql",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "graphql"
-              ]
-            },
-            "description": "HTTP stays 200; the failure is in `errors[0].extensions` (classification NOT_FOUND, status 404)."
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('error with classification', () => {",
-                  "  const e = pm.response.json().errors[0];",
-                  "  pm.expect(e.extensions.classification).to.eql('NOT_FOUND');",
-                  "  pm.expect(e.extensions.status).to.eql(404);",
-                  "});"
-                ]
-              }
-            }
-          ]
-        }
-      ]
+      ],
+      "auth": {
+        "type": "bearer",
+        "bearer": [
+          {
+            "key": "token",
+            "value": "{{adminToken}}",
+            "type": "string"
+          }
+        ]
+      }
     },
     {
       "name": "Errors and access control",
