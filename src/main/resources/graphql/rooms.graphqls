@@ -1,0 +1,162 @@
+enum RoomType {
+    GLOBAL
+    COUNTRY
+    REGION
+    INTEREST
+}
+
+enum RoomSort {
+    NAME
+    "Most recent message first."
+    ACTIVITY
+}
+
+enum BadgeType {
+    ANONYMOUS
+    FOREIGNER
+    CONNATIONAL
+    LOCAL
+    DEMONYM
+}
+
+"""
+A chat room. The four kinds mirror the room hierarchy in the database, so a query can ask for
+fields common to all rooms and use fragments (... on RegionRoom) for the specific ones.
+"""
+interface Room {
+    id: ID!
+    name: String!
+    type: RoomType!
+    messageCount: Int!
+    lastMessageAt: DateTime
+    "Newest first; pass nextBefore as before to get older messages."
+    messages(before: ID, size: Int = 30): MessagePage!
+}
+
+type GlobalRoom implements Room {
+    id: ID!
+    name: String!
+    type: RoomType!
+    messageCount: Int!
+    lastMessageAt: DateTime
+    messages(before: ID, size: Int = 30): MessagePage!
+}
+
+type CountryRoom implements Room {
+    id: ID!
+    name: String!
+    type: RoomType!
+    messageCount: Int!
+    lastMessageAt: DateTime
+    messages(before: ID, size: Int = 30): MessagePage!
+    country: Country
+}
+
+type RegionRoom implements Room {
+    id: ID!
+    name: String!
+    type: RoomType!
+    messageCount: Int!
+    lastMessageAt: DateTime
+    messages(before: ID, size: Int = 30): MessagePage!
+    regionName: String!
+    country: Country
+}
+
+type InterestRoom implements Room {
+    id: ID!
+    name: String!
+    type: RoomType!
+    messageCount: Int!
+    lastMessageAt: DateTime
+    messages(before: ID, size: Int = 30): MessagePage!
+    categoryName: String!
+    "Null for the global interest chat."
+    country: Country
+}
+
+"""
+Note: country is nullable on every room type that has one. GraphQL refuses a query that asks
+for the same field with different nullability in fragments on sibling types.
+"""
+type Country {
+    code: String!
+    name: String!
+    flagUrl: String
+}
+
+type Category {
+    id: ID!
+    name: String!
+    description: String
+    "The category's global chat room."
+    roomId: ID
+}
+
+type RoomPage {
+    content: [Room!]!
+    page: Int!
+    size: Int!
+    totalElements: Int!
+    totalPages: Int!
+}
+
+type Message {
+    id: ID!
+    roomId: ID!
+    content: String!
+    createdAt: DateTime!
+    editedAt: DateTime
+    author: Author!
+    reactions: [ReactionCount!]!
+}
+
+type Author {
+    id: ID!
+    username: String!
+    profileImageUrl: String
+    "Depends on the room and on where the author is."
+    badge: Badge!
+}
+
+type Badge {
+    type: BadgeType!
+    label: String!
+}
+
+type ReactionCount {
+    emoji: String!
+    count: Int!
+    reactedByMe: Boolean!
+}
+
+"A cursor page of messages, newest first."
+type MessagePage {
+    content: [Message!]!
+    hasMore: Boolean!
+    nextBefore: ID
+}
+
+input PostMessageInput {
+    roomId: ID!
+    content: String!
+}
+
+extend type Query {
+    "Same filters as GET /api/rooms. size is 1-100."
+    rooms(type: RoomType, text: String, countryCode: String, sort: RoomSort = NAME, page: Int = 0, size: Int = 20): RoomPage!
+    room(id: ID!): Room
+    categories: [Category!]!
+}
+
+extend type Mutation {
+    postMessage(input: PostMessageInput!): Message!
+    "Posts several messages in one request (1-10); they count towards the same rate limit."
+    postMessages(input: [PostMessageInput!]!): [Message!]!
+    editMessage(roomId: ID!, messageId: ID!, content: String!): Message!
+    "Returns the id of the deleted message."
+    deleteMessage(roomId: ID!, messageId: ID!): ID!
+    "Adds your reaction (one of GET /api/reactions) and returns the message's counts."
+    reactToMessage(roomId: ID!, messageId: ID!, emoji: String!): [ReactionCount!]!
+    removeReaction(roomId: ID!, messageId: ID!, emoji: String!): [ReactionCount!]!
+}

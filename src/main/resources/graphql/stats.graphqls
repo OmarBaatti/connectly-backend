@@ -1,0 +1,44 @@
+type MyStats {
+    roomMessages: Int!
+    directMessages: Int!
+    reactionsGiven: Int!
+    reactionsReceived: Int!
+    friends: Int!
+    firstMessageAt: DateTime
+    favoriteRooms: [FavoriteRoom!]!
+    reactionsReceivedByEmoji: [EmojiCount!]!
+}
+
+type FavoriteRoom {
+    id: ID!
+    name: String!
+    messages: Int!
+}
+
+type EmojiCount {
+    emoji: String!
+    count: Int!
+}
+
+type RoomActivity {
+    id: ID!
+    name: String!
+    type: RoomType!
+    messages: Int!
+    authors: Int!
+    lastMessageAt: DateTime!
+}
+
+"One day of a room's activity; quiet days are present with zeros."
+type DailyPoint {
+    "YYYY-MM-DD, UTC."
+    date: String!
+    messages: Int!
+    authors: Int!
+}
+
+extend type Query {
+    "Most active rooms over the last days (1-90), limit 1-100."
+    topRooms(days: Int = 7, type: RoomType, limit: Int = 10): [RoomActivity!]!
+    roomActivity(roomId: ID!, days: Int = 30): [DailyPoint!]!
+}

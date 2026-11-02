@@ -17,7 +17,7 @@ Working document: decisions taken, assumptions to confirm, and the roadmap.
 | 2+ third-party APIs used in real logic | apicountries.com (countries), Nominatim (regions, geocoding), Cloudinary (optional) | countries, Nominatim done; Cloudinary written, untested without keys |
 | GitHub repo + README | README written, repo created | partly |
 | Postman collection covering everything | built alongside each phase | started (auth) |
-| Extras | WebSocket chat, GraphQL, rate limiting, statistics | later |
+| Extras | GraphQL, rate limiting, statistics | done (WebSocket chat skipped) |
 
 ## Domain model (draft)
 
@@ -89,7 +89,7 @@ Labels are computed when reading, so a user who switches to anonymous is hidden 
 8. Moderation (done): mute, ban, report queue, user search, roles, categories
 9. Statistics and complex queries (done)
 10. Security hardening (done): CORS, rate limiting, security headers, Swagger authorization, dead-code and secrets sweep
-11. Extras: WebSocket, GraphQL, rate limiting
+11. Extras (GraphQL done; WebSocket not planned)
 12. Final README, Postman collection, oral preparation
 
 ## Decisions log
@@ -144,3 +144,12 @@ Labels are computed when reading, so a user who switches to anonymous is hidden 
 - **CORS without credentials.** The token travels in the Authorization header, so cookies and CSRF tokens are not involved and credentials stay disabled. `Retry-After` is exposed so a frontend can read it.
 - **Strict content policy for the API, relaxed for Swagger.** JSON responses never load anything, so `default-src 'none'` costs nothing; Swagger UI needs inline scripts, so only its paths are exempt.
 - **Not done on purpose:** refresh tokens (access tokens simply expire after an hour) and token revocation lists (a ban is checked on every request instead).
+- **GraphQL is a second front door, not a second implementation.** The resolvers are thin: they call the same services as the REST controllers, so there is one place for each rule (validation, ownership, mutes, bans). Adding GraphQL did not duplicate any business logic.
+- **Schema design.** `Room` is an interface with four concrete types that mirror the JOINED hierarchy in the database; `SearchResult` is a union of people and rooms; `DateTime` is a small custom scalar; mutations take input types, and there is one batch mutation (1-10 messages, not atomic). The schema is split by topic (`schema`, `users`, `rooms`, `stats`, `search`) using `extend type Query/Mutation`, as the course recommends. Spring's startup report shows no unmapped fields.
+- **`country` is nullable on every room type.** GraphQL rejects a query that asks for the same field with different nullability in fragments on sibling types, so a non-null `country` on some rooms and a nullable one on others made natural queries invalid.
+- **Authentication is HTTP-level.** `/graphql` goes through the same JWT filter, so a missing token is a plain 401 before GraphQL runs. Resolvers receive the user with `@AuthenticationPrincipal`.
+- **Errors keep their meaning.** One resolver maps the exceptions the services already throw to GraphQL errors: the five standard classifications plus `extensions.code`/`status` for the finer cases (409, 429), and `retryAfterSeconds` for rate limits. Unexpected exceptions are hidden by Spring.
+- **GraphQL cannot be a way around the rate limits.** The HTTP filter sees only `POST /graphql`, so it applies one overall limit, and the chat mutations additionally call the same named per-user rules as REST by hand, sharing the counters.
+- **Query depth is limited to 10** (graphql-java's `MaxQueryDepthInstrumentation`) and every list argument has a cap, since GraphQL lets a client shape the query.
+- **Known cost:** fetching `messages` for many rooms in one query runs one query per room (the classic N+1). Page size caps and the depth limit bound it; a `@BatchMapping` would remove it if it ever mattered.
+- **No subscriptions.** Live updates would need WebSocket support, which was left out of scope.

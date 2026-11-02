@@ -1,0 +1,13 @@
+type UserHit {
+    id: ID!
+    username: String!
+    profileImageUrl: String
+}
+
+"A search can find people or rooms of any kind; the client tells them apart with fragments."
+union SearchResult = UserHit | GlobalRoom | CountryRoom | RegionRoom | InterestRoom
+
+extend type Query {
+    "Usernames and room names containing the text. Returns at most limit (1-20) of each kind."
+    search(text: String!, limit: Int = 10): [SearchResult!]!
+}

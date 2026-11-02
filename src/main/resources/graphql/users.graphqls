@@ -1,0 +1,61 @@
+enum Role {
+    USER
+    MODERATOR
+    ADMIN
+}
+
+enum LocationMode {
+    "A point 5-10 km from the real one is visible."
+    SHIFTED
+    "Only country and region are visible."
+    REGION_ONLY
+    "Nothing is visible."
+    ANONYMOUS
+}
+
+"The logged-in user, including details nobody else can see."
+type Me {
+    id: ID!
+    email: String!
+    username: String!
+    firstName: String!
+    lastName: String!
+    profileImageUrl: String
+    role: Role!
+    registeredAt: DateTime!
+    "Loaded only when asked for."
+    stats: MyStats!
+}
+
+"Another user as strangers see them: no email, no last name."
+type User {
+    id: ID!
+    username: String!
+    firstName: String!
+    profileImageUrl: String
+    role: Role!
+    registeredAt: DateTime!
+    "Null for anonymous users; trimmed to the owner's privacy mode otherwise."
+    location: PublicLocation
+}
+
+type PublicLocation {
+    mode: LocationMode!
+    countryCode: String
+    countryName: String
+    regionName: String
+    "Only in SHIFTED mode, and then the stored shifted point, never the real one."
+    latitude: Float
+    longitude: Float
+}
+
+"Partial update: omit a field to keep its value."
+input UpdateProfileInput {
+    username: String
+    firstName: String
+    lastName: String
+}
+
+extend type Query {
+    user(id: ID!): User
+}

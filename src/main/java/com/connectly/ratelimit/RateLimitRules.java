@@ -45,6 +45,8 @@ final class RateLimitRules {
                 rule("friend-request", HttpMethod.POST, "/api/friends/requests", Scope.USER, 30, Duration.ofHours(1)),
                 rule("image-upload", HttpMethod.POST, "/api/users/me/profile-image", Scope.USER, 10, Duration.ofHours(1)),
                 rule("location", HttpMethod.PUT, "/api/users/me/location", Scope.USER, 20, Duration.ofHours(1)),
+                // GraphQL is one URL, so this caps its overall volume; chat mutations are also limited by name.
+                rule("graphql", HttpMethod.POST, "/graphql", Scope.USER, 300, Duration.ofMinutes(1)),
                 // Safety net for everything else.
                 rule("api", null, "/api/**", Scope.USER, 600, Duration.ofMinutes(1)));
     }

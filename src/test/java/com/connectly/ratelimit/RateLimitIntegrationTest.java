@@ -154,6 +154,27 @@ class RateLimitIntegrationTest {
     }
 
     @Test
+    void graphqlMutationsShareTheChatLimitWithRestSoItIsNotABackDoor() throws Exception {
+        ChatRoom room = roomRepository.save(new GlobalChatRoom("Rate limit graphql room"));
+        User user = register("graph");
+        for (int i = 0; i < 30; i++) {
+            message(user, room, "rest " + i).andExpect(status().isCreated());
+        }
+
+        String body = """
+                {"query":"mutation { postMessage(input: {roomId: %d, content: \\"via graphql\\"}) { id } }"}"""
+                .formatted(room.getId());
+        mvc.perform(withAddress(post("/graphql"), address)
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + jwtService.generateToken(user))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.errors[0].extensions.code").value("TOO_MANY_REQUESTS"))
+                .andExpect(jsonPath("$.errors[0].extensions.retryAfterSeconds").isNumber())
+                .andExpect(jsonPath("$.data").value(org.hamcrest.Matchers.nullValue()));
+    }
+
+    @Test
     void preflightRequestsAreNeverCounted() throws Exception {
         for (int i = 0; i < 15; i++) {
             mvc.perform(withAddress(options("/api/auth/login"), address)

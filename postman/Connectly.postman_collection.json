@@ -2938,6 +2938,411 @@
       ]
     },
     {
+      "name": "GraphQL",
+      "description": "One endpoint, POST /graphql, with the same Bearer token as the REST API. GraphQL answers HTTP 200 even for failures: look at the `errors` array (extensions.classification and extensions.code tell what went wrong). Open {{baseUrl}}/graphiql in a browser for an interactive playground and the schema documentation.",
+      "item": [
+        {
+          "name": "Me (with lazy statistics)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "graphql",
+              "graphql": {
+                "query": "query Me {\n  me {\n    id\n    username\n    email\n    role\n    registeredAt\n    stats {\n      roomMessages\n      directMessages\n      friends\n      favoriteRooms { name messages }\n    }\n  }\n}",
+                "variables": ""
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/graphql",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "graphql"
+              ]
+            },
+            "description": "`stats` is only computed because it is asked for: remove it and the statistics query never runs."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('no GraphQL errors', () => pm.expect(pm.response.json().errors).to.be.undefined);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Rooms of every kind (interface + fragments)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "graphql",
+              "graphql": {
+                "query": "query Rooms($type: RoomType, $text: String, $country: String) {\n  rooms(type: $type, text: $text, countryCode: $country, sort: NAME, size: 5) {\n    totalElements\n    totalPages\n    content {\n      __typename\n      id\n      name\n      messageCount\n      lastMessageAt\n      ... on CountryRoom { country { code name flagUrl } }\n      ... on RegionRoom { regionName country { code name } }\n      ... on InterestRoom { categoryName }\n    }\n  }\n}",
+                "variables": "{\n  \"type\": \"REGION\",\n  \"text\": \"\",\n  \"country\": \"IT\"\n}"
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/graphql",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "graphql"
+              ]
+            },
+            "description": "`Room` is a GraphQL interface with four concrete types (GlobalRoom, CountryRoom, RegionRoom, InterestRoom), like the room hierarchy in the database. Fragments (`... on RegionRoom`) pick the fields specific to each kind. Variables are optional: set a value to null to skip that filter."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('no GraphQL errors', () => pm.expect(pm.response.json().errors).to.be.undefined);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Room with messages, badges and reactions (one request)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "graphql",
+              "graphql": {
+                "query": "query Room($id: ID!, $before: ID) {\n  room(id: $id) {\n    __typename\n    name\n    messageCount\n    ... on GlobalRoom { messages(size: 5, before: $before) { ...page } }\n    ... on CountryRoom { messages(size: 5, before: $before) { ...page } }\n    ... on RegionRoom { messages(size: 5, before: $before) { ...page } }\n    ... on InterestRoom { messages(size: 5, before: $before) { ...page } }\n  }\n}\n\nfragment page on MessagePage {\n  hasMore\n  nextBefore\n  content {\n    id\n    content\n    createdAt\n    author { username badge { type label } }\n    reactions { emoji count reactedByMe }\n  }\n}",
+                "variables": "{\n  \"id\": \"{{roomId}}\"\n}"
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/graphql",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "graphql"
+              ]
+            },
+            "description": "The REST API needs several calls for this. Set the collection variable `roomId` first (run \"Global room\" in Rooms). Use `nextBefore` as the `before` variable to get older messages."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('no GraphQL errors', () => pm.expect(pm.response.json().errors).to.be.undefined);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Post a message",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "graphql",
+              "graphql": {
+                "query": "mutation Post($input: PostMessageInput!) {\n  postMessage(input: $input) {\n    id\n    content\n    author { username badge { label } }\n  }\n}",
+                "variables": "{\n  \"input\": {\n    \"roomId\": \"{{roomId}}\",\n    \"content\": \"Hello from GraphQL!\"\n  }\n}"
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/graphql",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "graphql"
+              ]
+            },
+            "description": "Same rules as REST: validation, mutes and the chat rate limit (shared with REST)."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('no GraphQL errors', () => pm.expect(pm.response.json().errors).to.be.undefined);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Post several messages (batch mutation)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "graphql",
+              "graphql": {
+                "query": "mutation Batch($input: [PostMessageInput!]!) {\n  postMessages(input: $input) {\n    id\n    content\n    roomId\n  }\n}",
+                "variables": "{\n  \"input\": [\n    {\n      \"roomId\": \"{{roomId}}\",\n      \"content\": \"First\"\n    },\n    {\n      \"roomId\": \"{{roomId}}\",\n      \"content\": \"Second\"\n    }\n  ]\n}"
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/graphql",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "graphql"
+              ]
+            },
+            "description": "1 to 10 messages in one request, posted one by one (not atomic)."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('no GraphQL errors', () => pm.expect(pm.response.json().errors).to.be.undefined);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Search (union of people and rooms)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "graphql",
+              "graphql": {
+                "query": "query Search($text: String!) {\n  search(text: $text, limit: 5) {\n    __typename\n    ... on UserHit { id username }\n    ... on GlobalRoom { name }\n    ... on CountryRoom { name }\n    ... on RegionRoom { name regionName }\n    ... on InterestRoom { name categoryName }\n  }\n}",
+                "variables": "{\n  \"text\": \"lom\"\n}"
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/graphql",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "graphql"
+              ]
+            },
+            "description": "`SearchResult` is a union: a result can be a person or any kind of room."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('no GraphQL errors', () => pm.expect(pm.response.json().errors).to.be.undefined);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Top rooms and a room's daily activity",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "graphql",
+              "graphql": {
+                "query": "query Stats($roomId: ID!) {\n  topRooms(days: 7, limit: 5) { id name type messages authors lastMessageAt }\n  roomActivity(roomId: $roomId, days: 7) { date messages authors }\n  categories { id name roomId }\n}",
+                "variables": "{\n  \"roomId\": \"{{roomId}}\"\n}"
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/graphql",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "graphql"
+              ]
+            },
+            "description": "Several independent queries in one round trip."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('no GraphQL errors', () => pm.expect(pm.response.json().errors).to.be.undefined);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Public profile of a user",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "graphql",
+              "graphql": {
+                "query": "query User($id: ID!) {\n  user(id: $id) {\n    username\n    firstName\n    role\n    location { mode countryName regionName latitude longitude }\n  }\n}",
+                "variables": "{\n  \"id\": \"{{userId}}\"\n}"
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/graphql",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "graphql"
+              ]
+            },
+            "description": "Only what strangers may see. The schema has no email field on User, so asking for one is rejected."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('no GraphQL errors', () => pm.expect(pm.response.json().errors).to.be.undefined);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update profile",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "graphql",
+              "graphql": {
+                "query": "mutation Update($input: UpdateProfileInput!) {\n  updateProfile(input: $input) {\n    username\n    firstName\n    lastName\n  }\n}",
+                "variables": "{\n  \"input\": {\n    \"firstName\": \"Mario\"\n  }\n}"
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/graphql",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "graphql"
+              ]
+            },
+            "description": "Omitted fields are not changed."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('no GraphQL errors', () => pm.expect(pm.response.json().errors).to.be.undefined);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "React to a message",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "graphql",
+              "graphql": {
+                "query": "mutation React($roomId: ID!, $messageId: ID!, $emoji: String!) {\n  reactToMessage(roomId: $roomId, messageId: $messageId, emoji: $emoji) {\n    emoji\n    count\n    reactedByMe\n  }\n}",
+                "variables": "{\n  \"roomId\": \"{{roomId}}\",\n  \"messageId\": \"{{messageId}}\",\n  \"emoji\": \"\\ud83d\\udc4d\"\n}"
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/graphql",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "graphql"
+              ]
+            },
+            "description": "Only the emoji in GET /api/reactions are accepted."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('no GraphQL errors', () => pm.expect(pm.response.json().errors).to.be.undefined);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Error example: unknown room (NOT_FOUND)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "graphql",
+              "graphql": {
+                "query": "mutation {\n  postMessage(input: {roomId: 999999999, content: \"x\"}) { id }\n}",
+                "variables": ""
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/graphql",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "graphql"
+              ]
+            },
+            "description": "HTTP stays 200; the failure is in `errors[0].extensions` (classification NOT_FOUND, status 404)."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('error with classification', () => {",
+                  "  const e = pm.response.json().errors[0];",
+                  "  pm.expect(e.extensions.classification).to.eql('NOT_FOUND');",
+                  "  pm.expect(e.extensions.status).to.eql(404);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
       "name": "Errors and access control",
       "item": [
         {

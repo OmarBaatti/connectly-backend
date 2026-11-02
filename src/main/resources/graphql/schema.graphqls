@@ -1,0 +1,22 @@
+"""
+A point in time as an ISO-8601 UTC string, for example 2026-11-02T20:00:00Z.
+"""
+scalar DateTime
+
+"""
+Everything is read through Query. The other .graphqls files add their own fields with
+"extend type Query", so each file stays about one topic.
+"""
+type Query {
+    "The logged-in user with their private details."
+    me: Me!
+}
+
+"""
+Everything that changes data. Like the REST API, it uses the Bearer token of the caller and
+the same rules: validation, ownership, mutes, bans and rate limits all apply.
+"""
+type Mutation {
+    "Changes the logged-in user's profile; fields left out stay as they are."
+    updateProfile(input: UpdateProfileInput!): Me!
+}

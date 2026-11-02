@@ -7,7 +7,7 @@ region only, or fully anonymous.
 
 Final project for the Backend Programming course (Spring + PostgreSQL).
 
-> Status: domain model, authentication, profiles, location privacy, rooms, messages, friends, private messages, reactions, reports, moderator and admin tools and statistics and security hardening are in place; optional extras and final polish remain. Features are added phase by phase, see [docs/DESIGN.md](docs/DESIGN.md).
+> Status: domain model, authentication, profiles, location privacy, rooms, messages, friends, private messages, reactions, reports, moderator and admin tools and statistics and security hardening and a GraphQL API are in place; final polish remains. Features are added phase by phase, see [docs/DESIGN.md](docs/DESIGN.md).
 
 ## Tech stack
 
@@ -80,6 +80,27 @@ By default images are saved in the `uploads/` folder and served at `/files/profi
 - `DELETE /api/users/me/location` erases everything stored about the position.
 - Country and region come from OpenStreetMap Nominatim reverse geocoding.
 
+## GraphQL
+
+A second way to use the same application, at `POST /graphql` with the same `Authorization: Bearer <token>` header. The schema is in [src/main/resources/graphql](src/main/resources/graphql). In a browser, open <http://localhost:8080/graphiql> for a playground and the schema documentation (add the token in its Headers tab as `{"Authorization": "Bearer <token>"}`).
+
+```graphql
+query {
+  rooms(type: REGION, countryCode: "IT", size: 3) {
+    content {
+      __typename name
+      ... on RegionRoom { country { name } messages(size: 2) { content { content author { username badge { label } } } } }
+    }
+  }
+}
+```
+
+- **Queries:** `me` (with lazily loaded `stats`), `user`, `rooms`, `room`, `categories`, `topRooms`, `roomActivity`, `search`.
+- **Mutations:** `postMessage`, `postMessages` (batch of up to 10), `editMessage`, `deleteMessage`, `reactToMessage`, `removeReaction`, `updateProfile`.
+- **Same rules as REST:** it calls the same services, so validation, ownership, mutes, bans and rate limits apply. Chat mutations share their rate limits with REST.
+- **Errors** come back with HTTP 200 and an `errors` array; `extensions.classification` (`BAD_REQUEST`, `NOT_FOUND`, `FORBIDDEN`, ...) and `extensions.code` (`CONFLICT`, `TOO_MANY_REQUESTS`, ...) say what happened.
+- **Limits:** queries nested deeper than 10 levels are refused, page sizes are capped, and `SWAGGER_ENABLED=false` also switches off GraphiQL and schema introspection.
+
 ## Roles
 
 | Role | Can |
@@ -141,6 +162,7 @@ Done:
 - Reactions (a fixed set of ten emoji) on room and private messages, with per-emoji counts
 - Users can report a room message or a private message they received
 - Moderator tools: find users (with sanctions and open-report counts), mute for a set time, ban and unban, and a report queue to resolve (optionally deleting the message) or dismiss
+- GraphQL API (`POST /graphql`) over the same services: rooms as an interface with four types, a search union, nested room/message/badge queries in one request, mutations and a batch mutation
 - Statistics: most active rooms and users, per-room daily activity, community by country, personal stats, a moderation dashboard and a platform overview
 - Admin tools: change roles, create, rename and delete interest categories (each with its chat room)
 - Author badges computed per room: `Local`, `Connational`, a nationality such as `Italian`, `Foreigner` or `Anonymous`

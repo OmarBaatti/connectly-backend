@@ -37,7 +37,7 @@ public class RateLimitFilter extends OncePerRequestFilter {
     protected boolean shouldNotFilter(HttpServletRequest request) {
         return !properties.enabled()
                 || HttpMethod.OPTIONS.name().equals(request.getMethod())
-                || !request.getRequestURI().startsWith("/api/");
+                || !(request.getRequestURI().startsWith("/api/") || request.getRequestURI().equals("/graphql"));
     }
 
     @Override
