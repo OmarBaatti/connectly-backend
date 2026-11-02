@@ -36,6 +36,11 @@ public class Mute {
     @Column(nullable = false)
     private Instant expiresAt;
 
+    /** Ends the mute now; the row stays as history. */
+    public void expireNow() {
+        this.expiresAt = Instant.now();
+    }
+
     public Mute(User user, User mutedBy, String reason, Instant expiresAt) {
         this.user = user;
         this.mutedBy = mutedBy;

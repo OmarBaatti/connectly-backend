@@ -11,7 +11,7 @@ Working document: decisions taken, assumptions to confirm, and the roadmap.
 | At least one inheritance hierarchy | `ChatRoom` and `Message` hierarchies (JOINED) | done (entities) |
 | User management with updatable profile image | users + image upload | done |
 | Consistent REST APIs | DTO records, `ApiError` envelope, pagination | in progress (errors, page and cursor pagination done) |
-| JWT auth, 3+ roles | `USER`, `MODERATOR`, `ADMIN` | auth done, per-feature rules follow |
+| JWT auth, 3+ roles | `USER`, `MODERATOR`, `ADMIN` | done (URL rules, rank checks, per-owner checks) |
 | Queries: filter, sort, aggregate, combined | nearby (haversine), room search (filters, activity aggregates), inbox (LATERAL last-message subquery), reaction counts (GROUP BY) done; statistics follow | in progress |
 | Validation and error handling | Bean Validation + `@RestControllerAdvice` | done (extended per feature) |
 | 2+ third-party APIs used in real logic | apicountries.com (countries), Nominatim (regions, geocoding), Cloudinary (optional) | countries, Nominatim done; Cloudinary written, untested without keys |
@@ -86,7 +86,7 @@ Labels are computed when reading, so a user who switches to anonymous is hidden 
 5. Location modes, geocoding with Nominatim, nearby users (done)
 6. Rooms and messages (done): room search, messages with cursor pagination, edit/delete, badges, mute check
 7. DMs, friends, reactions, reports (done)
-8. Moderation: mute, ban, report handling
+8. Moderation (done): mute, ban, report queue, user search, roles, categories
 9. Global error handling and validation pass, security hardening
 10. Statistics and complex queries, tests
 11. Extras: WebSocket, GraphQL, rate limiting
@@ -124,3 +124,11 @@ Labels are computed when reading, so a user who switches to anonymous is hidden 
 - **A mute blocks every kind of writing**: posting, private messages, editing and reacting. Reading is unaffected.
 - **Friend requests are single rows.** A request to someone who already asked you accepts the existing request instead of creating a second one. Declining and cancelling delete the row, so either person can ask again later.
 - **A user can have one open report per message**; after a moderator closes it they can report again. There is no unread tracking in the inbox.
+- **Sanction rank rule.** A sanction needs the actor to rank strictly above the target (USER < MODERATOR < ADMIN), and nobody can sanction themselves. Without it a moderator could silence a colleague or the admin.
+- **Staff areas are protected twice**: by URL (`/api/moderation/**` for moderators and admins, `/api/admin/**` for admins) and again inside the services, which check the actor's role and rank themselves.
+- **Mutes and bans are history.** Lifting a mute ends it now; lifting a ban sets `liftedAt`. Rows stay, so the same person's record is visible with `activeOnly=false`. Muting twice creates two rows and the longest one counts.
+- **A ban takes effect immediately**: the JWT filter checks for an active ban on every request, so the banned user's existing token stops working at once.
+- **Report queue.** Open reports are worked oldest first; closed ones show most recently handled first. Each shows how many people reported the same message. Resolving with deletion also closes the other open reports on that message. The reported text stays visible to moderators even after deletion, as evidence.
+- **User search for moderators** computes three values per user (banned, muted until, open reports) in an inner query so the outer query can filter and sort on them. Emails and real names are not exposed to moderators.
+- **Roles.** Only admins change roles, never their own, which guarantees at least one admin remains.
+- **Categories and rooms are a pair.** Creating a category creates its global chat room, renaming renames both, and deleting is refused (409) if anyone ever wrote in the room, so no conversation is lost.

@@ -7,7 +7,7 @@ region only, or fully anonymous.
 
 Final project for the Backend Programming course (Spring + PostgreSQL).
 
-> Status: domain model, authentication, profiles, location privacy, rooms, messages, friends, private messages, reactions and reports are in place; moderator tools and extras come next. Features are added phase by phase, see [docs/DESIGN.md](docs/DESIGN.md).
+> Status: domain model, authentication, profiles, location privacy, rooms, messages, friends, private messages, reactions, reports and the moderator and admin tools are in place; statistics and extras come next. Features are added phase by phase, see [docs/DESIGN.md](docs/DESIGN.md).
 
 ## Tech stack
 
@@ -76,6 +76,16 @@ By default images are saved in the `uploads/` folder and served at `/files/profi
 - `DELETE /api/users/me/location` erases everything stored about the position.
 - Country and region come from OpenStreetMap Nominatim reverse geocoding.
 
+## Roles
+
+| Role | Can |
+|---|---|
+| `USER` | chat, private messages, reactions, friends, reports, own profile |
+| `MODERATOR` | everything a user can, plus delete any message, work the report queue, mute, ban and unban users |
+| `ADMIN` | everything a moderator can, plus change roles and manage interest categories |
+
+You can only mute or ban someone who ranks below you: moderators handle users, admins handle users and moderators, and nobody sanctions an admin or themselves.
+
 ## Badges
 
 The tag next to a message author depends on the room and on where the author is. It is computed when messages are read, so an author who later goes anonymous is hidden in old messages too.
@@ -114,6 +124,8 @@ Done:
 - Private conversations between any two users, with an inbox (most recent first, last message preview) and cursor-paginated messages
 - Reactions (a fixed set of ten emoji) on room and private messages, with per-emoji counts
 - Users can report a room message or a private message they received
+- Moderator tools: find users (with sanctions and open-report counts), mute for a set time, ban and unban, and a report queue to resolve (optionally deleting the message) or dismiss
+- Admin tools: change roles, create, rename and delete interest categories (each with its chat room)
 - Author badges computed per room: `Local`, `Connational`, a nationality such as `Italian`, `Foreigner` or `Anonymous`
 
 Planned: see [docs/DESIGN.md](docs/DESIGN.md) for the full list and roadmap.
@@ -147,6 +159,18 @@ Planned: see [docs/DESIGN.md](docs/DESIGN.md) for the full list and roadmap.
 | DELETE | `/api/rooms/{id}/messages/{messageId}/reactions?emoji=` | authenticated | Remove your reaction |
 | POST | `/api/rooms/{id}/messages/{messageId}/reports` | authenticated | Report a message |
 | GET | `/api/reports/mine` | authenticated | Your reports |
+| GET | `/api/categories` | authenticated | Interest categories with their room id |
+| GET | `/api/moderation/users` | moderator, admin | Find users: `q`, `role`, `banned`, `reported`, `sort` |
+| POST, DELETE | `/api/moderation/users/{id}/mutes` | moderator, admin | Mute for `durationMinutes` / lift |
+| GET | `/api/moderation/mutes` | moderator, admin | Mutes (`activeOnly`) |
+| POST, DELETE | `/api/moderation/users/{id}/ban` | moderator, admin | Ban / unban |
+| GET | `/api/moderation/bans` | moderator, admin | Bans (`activeOnly`) |
+| GET | `/api/moderation/reports` | moderator, admin | Report queue by `status` |
+| GET | `/api/moderation/reports/{id}` | moderator, admin | One report with the reported message |
+| POST | `/api/moderation/reports/{id}/resolve` | moderator, admin | Close as handled (`deleteMessage` optional) |
+| POST | `/api/moderation/reports/{id}/dismiss` | moderator, admin | Close with no action |
+| PATCH | `/api/admin/users/{id}/role` | admin | Change a user's role |
+| POST, PUT, DELETE | `/api/admin/categories[/{id}]` | admin | Create, rename, delete a category |
 | POST | `/api/friends/requests` | authenticated | Send a friend request |
 | GET | `/api/friends/requests` | authenticated | Pending requests (`direction=INCOMING\|OUTGOING`) |
 | POST | `/api/friends/requests/{id}/accept` | recipient | Accept |
