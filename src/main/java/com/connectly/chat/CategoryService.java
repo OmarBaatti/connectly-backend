@@ -30,6 +30,7 @@ public class CategoryService {
     private final RoomMessageRepository messageRepository;
     private final ImageValidator imageValidator;
     private final ImageStorage imageStorage;
+    private final com.connectly.interest.UserInterestRepository interests;
 
     @Transactional(readOnly = true)
     public List<CategoryResponse> list() {
@@ -97,6 +98,9 @@ public class CategoryService {
 
     @Transactional
     public void delete(Long id) {
+        find(id);
+        // People who chose this subject lose it; done first because the bulk delete refreshes what is loaded.
+        interests.deleteAllOfCategory(id);
         Category category = find(id);
         List<InterestChatRoom> rooms = roomRepository.findByCategory(category);
         if (!rooms.isEmpty() && messageRepository.existsByRoomIdIn(rooms.stream().map(InterestChatRoom::getId).toList())) {

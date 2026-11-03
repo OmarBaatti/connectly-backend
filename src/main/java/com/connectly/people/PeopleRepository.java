@@ -57,7 +57,8 @@ public class PeopleRepository {
 
     /** What to filter and sort by. Built from an enum and fixed text only, never from request values. */
     public record Query(Long me, String text, PeopleScope scope, Double centerLat, Double centerLng, double radiusKm,
-                        String countryCode, String regionCode, Set<Long> online, int page, int size) {
+                        String countryCode, String regionCode, Double maxDistanceKm, List<Long> interests,
+                        boolean friendsOnly, boolean onlineOnly, Set<Long> online, int page, int size) {
     }
 
     private final JdbcClient jdbc;
@@ -71,11 +72,31 @@ public class PeopleRepository {
         String scope = switch (q.scope()) {
             case ALL -> "TRUE";
             case NEARBY -> "p.distance_km IS NOT NULL AND p.distance_km <= :radius";
-            case ZONE -> "p.country_code = :country" + (q.regionCode() == null ? "" : " AND p.region_code = :region");
+            case ZONE -> "TRUE";
             case FRIENDS -> "p.relationship = 'FRIENDS'";
             case ONLINE -> "p.show_online AND p.id IN (:online)";
         };
-        String order = q.scope() == PeopleScope.NEARBY
+        StringBuilder extra = new StringBuilder();
+        if (q.countryCode() != null) {
+            extra.append(" AND p.country_code = :country");
+            if (q.regionCode() != null) {
+                extra.append(" AND p.region_code = :region");
+            }
+        }
+        if (q.maxDistanceKm() != null) {
+            extra.append(" AND p.distance_km IS NOT NULL AND p.distance_km <= :maxKm");
+        }
+        if (!q.interests().isEmpty()) {
+            extra.append(" AND EXISTS (SELECT 1 FROM user_interests ui WHERE ui.user_id = p.id AND ui.category_id IN (:interests))");
+        }
+        if (q.friendsOnly()) {
+            extra.append(" AND p.relationship = 'FRIENDS'");
+        }
+        if (q.onlineOnly()) {
+            extra.append(" AND p.show_online AND p.id IN (:online)");
+        }
+        scope = scope + extra;
+        String order = q.scope() == PeopleScope.NEARBY || q.maxDistanceKm() != null
                 ? "p.distance_km, p.id"
                 : "CASE WHEN p.show_online AND p.id IN (:online) THEN 0 ELSE 1 END, lower(p.username), p.id";
 
@@ -118,11 +139,17 @@ public class PeopleRepository {
         if (q.text() != null) {
             statement = statement.param("like", "%" + escapeLike(q.text().toLowerCase()) + "%");
         }
-        if (q.scope() == PeopleScope.ZONE) {
+        if (q.countryCode() != null) {
             statement = statement.param("country", q.countryCode().toUpperCase());
             if (q.regionCode() != null) {
                 statement = statement.param("region", q.regionCode());
             }
+        }
+        if (q.maxDistanceKm() != null) {
+            statement = statement.param("maxKm", q.maxDistanceKm());
+        }
+        if (!q.interests().isEmpty()) {
+            statement = statement.param("interests", q.interests());
         }
         return statement;
     }

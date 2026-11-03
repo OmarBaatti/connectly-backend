@@ -32,6 +32,7 @@ public class UserService {
     private final RefreshTokenService refreshTokens;
     private final PresenceService presence;
     private final FriendshipRepository friendshipRepository;
+    private final com.connectly.interest.InterestService interestService;
 
     @Transactional(readOnly = true)
     public UserResponse getMe(Long userId) {
@@ -55,7 +56,8 @@ public class UserService {
                 user.getRegisteredAt(),
                 locationService.publicLocationOf(location),
                 user.isShowOnline() && presence.isOnline(userId),
-                relationshipOf(viewerId, userId));
+                relationshipOf(viewerId, userId),
+                interestService.of(userId));
     }
 
     private Relationship relationshipOf(Long viewerId, Long otherId) {

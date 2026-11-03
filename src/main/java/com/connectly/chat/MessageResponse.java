@@ -10,5 +10,7 @@ public record MessageResponse(
         Instant createdAt,
         Instant editedAt,
         AuthorResponse author,
-        List<ReactionCount> reactions) {
+        List<ReactionCount> reactions,
+        /** The message this one answers, or null. */
+        ReplyPreview replyTo) {
 }

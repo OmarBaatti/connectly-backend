@@ -24,6 +24,10 @@ public class MapService {
         return repository.pins(viewerId, west, south, east, north, cellDegrees(zoom));
     }
 
+    public List<MapPoint> points(Long viewerId) {
+        return repository.points(viewerId);
+    }
+
     /** The grid cell size for a zoom level: constant on screen, so it halves with every zoom step. */
     static double cellDegrees(double zoom) {
         return Math.max(MIN_CELL_DEGREES, CELL_PIXELS * DEGREES_PER_PIXEL_AT_ZOOM_0 / Math.pow(2, zoom));

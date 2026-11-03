@@ -20,5 +20,7 @@ public record PublicUserResponse(
         /** Whether they are online right now; false when they hide it. */
         boolean online,
         /** How the viewer is connected to them. */
-        Relationship relationship) {
+        Relationship relationship,
+        /** The subjects they are interested in. */
+        java.util.List<com.connectly.interest.InterestResponse> interests) {
 }

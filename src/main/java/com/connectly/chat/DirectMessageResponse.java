@@ -12,5 +12,7 @@ public record DirectMessageResponse(
         Instant createdAt,
         Instant editedAt,
         UserSummary sender,
-        List<ReactionCount> reactions) {
+        List<ReactionCount> reactions,
+        /** The message this one answers, or null. */
+        ReplyPreview replyTo) {
 }

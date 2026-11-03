@@ -37,12 +37,22 @@ public class MessageService {
     private final ReactionService reactionService;
     private final ApplicationEventPublisher events;
 
-    @Transactional
     public MessageResponse post(Long userId, Long roomId, String content) {
+        return post(userId, roomId, content, null);
+    }
+
+    /** Posts a message, optionally as the answer to another message of the same room. */
+    @Transactional
+    public MessageResponse post(Long userId, Long roomId, String content, Long replyToId) {
         ChatRoom room = findRoom(roomId);
         User user = userRepository.findById(userId).orElseThrow(() -> new NotFoundException("User not found"));
         muteGuard.ensureNotMuted(userId);
-        RoomMessage message = messageRepository.save(new RoomMessage(user, requireText(content), room));
+        RoomMessage message = new RoomMessage(user, requireText(content), room);
+        if (replyToId != null) {
+            message.setReplyTo(messageRepository.findActive(replyToId, roomId)
+                    .orElseThrow(() -> new BadRequestException("The message you are replying to does not exist in this chat")));
+        }
+        message = messageRepository.save(message);
         events.publishEvent(new LiveEvents.RoomChanged(roomId));
         return toResponse(message, RoomContext.of(room), authorContexts(Set.of(userId)), Map.of());
     }
@@ -134,6 +144,7 @@ public class MessageService {
                 message.getEditedAt(),
                 new AuthorResponse(sender.getId(), sender.getUsername(), sender.getProfileImageUrl(),
                         BadgeCalculator.badgeFor(room, author)),
-                reactions.getOrDefault(message.getId(), List.of()));
+                reactions.getOrDefault(message.getId(), List.of()),
+                ReplyPreview.of(message.getReplyTo()));
     }
 }

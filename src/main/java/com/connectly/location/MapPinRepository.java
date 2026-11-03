@@ -36,10 +36,35 @@ public class MapPinRepository {
             LIMIT :limit
             """;
 
+    /** The most people one answer to {@link #points} holds; beyond it the map would need server-side grouping again. */
+    static final int MAX_POINTS = 20_000;
+
+    private static final String POINTS_SQL = """
+            SELECT u.id, u.username, u.profile_image_url, l.public_latitude AS lat, l.public_longitude AS lng
+            FROM user_locations l
+            JOIN users u ON u.id = l.user_id
+            WHERE l.mode = 'SHIFTED'
+              AND l.public_latitude IS NOT NULL
+              AND l.public_longitude IS NOT NULL
+              AND u.id <> :viewerId
+              AND NOT EXISTS (SELECT 1 FROM bans b WHERE b.user_id = u.id AND b.lifted_at IS NULL)
+            ORDER BY u.id
+            LIMIT :limit
+            """;
+
     private final JdbcClient jdbc;
 
     public MapPinRepository(JdbcClient jdbc) {
         this.jdbc = jdbc;
+    }
+
+    /** Everyone who shows an approximate position, ungrouped. */
+    public List<MapPoint> points(Long viewerId) {
+        return jdbc.sql(POINTS_SQL)
+                .param("viewerId", viewerId)
+                .param("limit", MAX_POINTS)
+                .query((rs, row) -> new MapPoint(rs.getLong("id"), rs.getString("username"), rs.getString("profile_image_url"), rs.getDouble("lat"), rs.getDouble("lng")))
+                .list();
     }
 
     public List<MapPin> pins(Long viewerId, double west, double south, double east, double north, double cellDegrees) {

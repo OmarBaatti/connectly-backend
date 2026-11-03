@@ -17,6 +17,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.List;
+
 @RestController
 @RequestMapping("/api/people")
 @RequiredArgsConstructor
@@ -27,7 +29,9 @@ public class PeopleController {
 
     /**
      * The people list: everyone who chose to be listed, or a scope of them (nearby, in a country or region, friends,
-     * online), optionally narrowed by a name or username search. Online people come first.
+     * online), optionally narrowed by a name or username search. Besides the scope, filters combine: a country or region,
+     * a largest distance in kilometres (measured from the caller to the other person's approximate pin), interests shared
+     * with any of the given subjects, friends only, online only. Online people come first.
      */
     @GetMapping
     public PageResponse<PersonResponse> people(
@@ -37,8 +41,13 @@ public class PeopleController {
             @RequestParam(defaultValue = "100") @DecimalMin("1") @DecimalMax("500") double radiusKm,
             @RequestParam(required = false) @Pattern(regexp = "^[A-Za-z]{2}$", message = "must be a 2-letter country code") String countryCode,
             @RequestParam(required = false) @Size(max = 40) @Pattern(regexp = "^[A-Za-z0-9_.-]*$", message = "is not a region code") String regionCode,
+            @RequestParam(required = false) @DecimalMin("1") @DecimalMax("20000") Double maxDistanceKm,
+            @RequestParam(required = false) @Size(max = 10) List<Long> interests,
+            @RequestParam(defaultValue = "false") boolean friendsOnly,
+            @RequestParam(defaultValue = "false") boolean onlineOnly,
             @RequestParam(defaultValue = "0") @Min(0) int page,
             @RequestParam(defaultValue = "20") @Min(1) @Max(50) int size) {
-        return peopleService.search(principal.id(), q, scope, radiusKm, countryCode, regionCode, page, size);
+        return peopleService.search(principal.id(), q, scope, radiusKm, countryCode, regionCode, maxDistanceKm,
+                interests == null ? List.of() : interests, friendsOnly, onlineOnly, page, size);
     }
 }

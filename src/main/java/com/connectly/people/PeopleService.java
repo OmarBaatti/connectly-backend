@@ -19,14 +19,16 @@ public class PeopleService {
 
     @Transactional(readOnly = true)
     public PageResponse<PersonResponse> search(Long viewerId, String text, PeopleScope scope, double radiusKm,
-                                               String countryCode, String regionCode, int page, int size) {
+                                               String countryCode, String regionCode, Double maxDistanceKm,
+                                               java.util.List<Long> interests, boolean friendsOnly, boolean onlineOnly,
+                                               int page, int size) {
         if (scope == PeopleScope.ZONE && (countryCode == null || countryCode.isBlank())) {
             throw new BadRequestException("countryCode is required to list the people of a zone");
         }
         // Distances are measured from where the viewer really is; that position never leaves the server.
         UserLocation mine = locations.findByUserId(viewerId).orElse(null);
         boolean hasCenter = mine != null && mine.getRealLatitude() != null && mine.getRealLongitude() != null;
-        if (scope == PeopleScope.NEARBY && !hasCenter) {
+        if ((scope == PeopleScope.NEARBY || maxDistanceKm != null) && !hasCenter) {
             throw new BadRequestException("Set your location before searching for people nearby");
         }
         return repository.find(new PeopleRepository.Query(
@@ -38,6 +40,10 @@ public class PeopleService {
                 radiusKm,
                 countryCode,
                 regionCode == null || regionCode.isBlank() ? null : regionCode,
+                maxDistanceKm,
+                interests,
+                friendsOnly,
+                onlineOnly,
                 presence.onlineIds(),
                 page,
                 size));

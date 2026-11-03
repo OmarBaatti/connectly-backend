@@ -66,12 +66,22 @@ public class DirectMessageService {
         return conversationQueries.findForUser(userId, page, size);
     }
 
-    @Transactional
     public DirectMessageResponse post(Long userId, Long conversationId, String content) {
+        return post(userId, conversationId, content, null);
+    }
+
+    /** Posts a private message, optionally as the answer to another message of the same conversation. */
+    @Transactional
+    public DirectMessageResponse post(Long userId, Long conversationId, String content, Long replyToId) {
         Conversation conversation = conversationAccess.require(userId, conversationId);
         muteGuard.ensureNotMuted(userId);
         User sender = userRepository.getReferenceById(userId);
-        DirectMessage message = messageRepository.save(new DirectMessage(sender, requireText(content), conversation));
+        DirectMessage message = new DirectMessage(sender, requireText(content), conversation);
+        if (replyToId != null) {
+            message.setReplyTo(messageRepository.findActive(replyToId, conversationId)
+                    .orElseThrow(() -> new BadRequestException("The message you are replying to does not exist in this conversation")));
+        }
+        message = messageRepository.save(message);
         events.publishEvent(new LiveEvents.ConversationChanged(conversationId));
         return toResponse(message, Map.of(), sender);
     }
@@ -147,6 +157,7 @@ public class DirectMessageService {
                 message.getCreatedAt(),
                 message.getEditedAt(),
                 UserSummary.from(sender),
-                reactions.getOrDefault(message.getId(), List.of()));
+                reactions.getOrDefault(message.getId(), List.of()),
+                ReplyPreview.of(message.getReplyTo()));
     }
 }

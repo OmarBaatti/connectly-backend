@@ -63,6 +63,30 @@ class MapPinIntegrationTest extends IntegrationTestBase {
     }
 
     @Test
+    void theWholeMapCanBeFetchedUngroupedForClientSideGrouping() throws Exception {
+        call(viewer, get("/api/map/people"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[?(@.id==" + near1.getId() + ")].latitude").value(org.hamcrest.Matchers.contains(-45.50)))
+                .andExpect(jsonPath("$[?(@.id==" + near2.getId() + ")].username").isNotEmpty())
+                .andExpect(jsonPath("$[?(@.id==" + far.getId() + ")]").isNotEmpty())
+                // the viewer draws their own pin, and no real position is ever sent
+                .andExpect(jsonPath("$[?(@.id==" + viewer.getId() + ")]").isEmpty())
+                .andExpect(content().string(not(containsString("10.123456"))))
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.header().string("Cache-Control", containsString("max-age=10")));
+    }
+
+    @Test
+    void peopleWhoHideOrAreBannedAreNotInTheWholeMap() throws Exception {
+        place(near1, LocationMode.REGION_ONLY, -45.50, -150.50);
+        bans.saveAndFlush(new Ban(near2, viewer, "test"));
+
+        call(viewer, get("/api/map/people"))
+                .andExpect(jsonPath("$[?(@.id==" + near1.getId() + ")]").isEmpty())
+                .andExpect(jsonPath("$[?(@.id==" + near2.getId() + ")]").isEmpty())
+                .andExpect(jsonPath("$[?(@.id==" + far.getId() + ")]").isNotEmpty());
+    }
+
+    @Test
     void closePeopleMergeIntoOneCountedPinWhenZoomedOut() throws Exception {
         pins(viewer, -155, -50, -145, -42, 5)
                 .andExpect(status().isOk())

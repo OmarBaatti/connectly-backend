@@ -31,7 +31,7 @@ public class RoomMessageController {
     public MessageResponse post(@AuthenticationPrincipal AuthenticatedUser principal,
                                 @PathVariable Long roomId,
                                 @Valid @RequestBody MessageContentRequest request) {
-        return messageService.post(principal.id(), roomId, request.content());
+        return messageService.post(principal.id(), roomId, request.content(), request.replyToId());
     }
 
     @PatchMapping("/{messageId}")

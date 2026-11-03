@@ -60,7 +60,7 @@ public class ConversationController {
     public DirectMessageResponse post(@AuthenticationPrincipal AuthenticatedUser principal,
                                       @PathVariable Long conversationId,
                                       @Valid @RequestBody MessageContentRequest request) {
-        return service.post(principal.id(), conversationId, request.content());
+        return service.post(principal.id(), conversationId, request.content(), request.replyToId());
     }
 
     @PatchMapping("/{conversationId}/messages/{messageId}")

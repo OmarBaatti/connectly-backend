@@ -154,6 +154,7 @@ public class AccountService {
 
         jdbc.sql("UPDATE messages SET content = :text, deleted = true WHERE sender_id = :id")
                 .param("text", REMOVED_TEXT).param("id", userId).update();
+        jdbc.sql("DELETE FROM user_interests WHERE user_id = :id").param("id", userId).update();
         jdbc.sql("DELETE FROM reactions WHERE user_id = :id").param("id", userId).update();
         jdbc.sql("DELETE FROM friendships WHERE requester_id = :id OR addressee_id = :id").param("id", userId).update();
         jdbc.sql("DELETE FROM user_locations WHERE user_id = :id").param("id", userId).update();

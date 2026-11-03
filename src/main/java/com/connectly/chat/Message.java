@@ -38,6 +38,11 @@ public abstract class Message {
 
     private Instant editedAt;
 
+    /** The message this one answers, in the same room or conversation; null for an ordinary message. */
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "reply_to_id")
+    private Message replyTo;
+
     @Column(nullable = false)
     private boolean deleted = false;
 
