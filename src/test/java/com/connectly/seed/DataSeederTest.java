@@ -52,6 +52,27 @@ class DataSeederTest {
     }
 
     @Test
+    void everySeededSubjectStartsWithAnEmojiIcon() {
+        seeder.seed();
+
+        assertThat(categoryRepository.findByName("IT")).hasValueSatisfying(it -> assertThat(it.getEmoji()).isEqualTo("💻"));
+        assertThat(categoryRepository.findByName("Readers")).hasValueSatisfying(it -> assertThat(it.getEmoji()).isEqualTo("📚"));
+    }
+
+    @Test
+    void aSubjectThatAlreadyHasAnImageKeepsItAndGetsNoEmoji() {
+        seeder.seed();
+        var science = categoryRepository.findByName("Science").orElseThrow();
+        science.setEmoji(null);
+        science.setImageUrl("http://example.test/science.png");
+        categoryRepository.saveAndFlush(science);
+
+        seeder.seed();
+
+        assertThat(science.getEmoji()).isNull();
+    }
+
+    @Test
     void seededRegionsCarryTheCodeOfTheirMapPolygon() {
         seeder.seed();
 

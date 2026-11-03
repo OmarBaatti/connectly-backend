@@ -24,6 +24,13 @@ public class Category {
     @Column(length = 255)
     private String description;
 
+    /** A default icon: one emoji, shown when the category has no uploaded image. */
+    @Column(length = 16)
+    private String emoji;
+
+    /** The icon an admin uploaded; takes the place of the emoji. */
+    private String imageUrl;
+
     public Category(String name, String description) {
         this.name = name;
         this.description = description;

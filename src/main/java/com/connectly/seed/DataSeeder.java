@@ -44,6 +44,21 @@ public class DataSeeder implements ApplicationRunner {
             Map.entry("Sports", "Teams, matches and athletes"),
             Map.entry("Photography", "Gear, techniques and shots"));
 
+    /** The icon each seeded subject starts with; an admin can replace it with an uploaded image. */
+    private static final Map<String, String> DEFAULT_EMOJI = Map.ofEntries(
+            Map.entry("Readers", "\uD83D\uDCDA"),
+            Map.entry("IT", "\uD83D\uDCBB"),
+            Map.entry("Fitness", "\uD83D\uDCAA"),
+            Map.entry("Gaming", "\uD83C\uDFAE"),
+            Map.entry("Music", "\uD83C\uDFB5"),
+            Map.entry("Travel", "\u2708\uFE0F"),
+            Map.entry("Cooking", "\uD83C\uDF73"),
+            Map.entry("Movies & TV", "\uD83C\uDFAC"),
+            Map.entry("Science", "\uD83D\uDD2C"),
+            Map.entry("Art & Design", "\uD83C\uDFA8"),
+            Map.entry("Sports", "\u26BD"),
+            Map.entry("Photography", "\uD83D\uDCF7"));
+
     private final CountryDataProvider countryDataProvider;
     private final CountryRepository countryRepository;
     private final CountryChatRoomRepository countryChatRoomRepository;
@@ -159,6 +174,9 @@ public class DataSeeder implements ApplicationRunner {
         CATEGORIES.forEach((name, description) -> {
             Category category = categoryRepository.findByName(name)
                     .orElseGet(() -> categoryRepository.save(new Category(name, description)));
+            if (category.getEmoji() == null && category.getImageUrl() == null) {
+                category.setEmoji(DEFAULT_EMOJI.get(name));
+            }
             if (!interestChatRoomRepository.existsByCategoryAndCountryIsNull(category)) {
                 interestChatRoomRepository.save(new InterestChatRoom(category, null));
                 log.info("Created interest chat room for {}", name);

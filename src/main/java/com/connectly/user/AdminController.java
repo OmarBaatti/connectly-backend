@@ -10,6 +10,8 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
@@ -24,7 +26,8 @@ public class AdminController {
 
     public record CategoryRequest(
             @NotBlank @Size(min = 2, max = 50) @PlainText String name,
-            @Size(max = 255) @PlainText String description) {
+            @Size(max = 255) @PlainText String description,
+            @Size(max = 16) @PlainText String emoji) {
     }
 
     private final RoleService roleService;
@@ -39,12 +42,23 @@ public class AdminController {
     @PostMapping("/categories")
     @ResponseStatus(HttpStatus.CREATED)
     public CategoryResponse createCategory(@Valid @RequestBody CategoryRequest request) {
-        return categoryService.create(request.name(), request.description());
+        return categoryService.create(request.name(), request.description(), request.emoji());
     }
 
     @PutMapping("/categories/{id}")
     public CategoryResponse updateCategory(@PathVariable Long id, @Valid @RequestBody CategoryRequest request) {
-        return categoryService.update(id, request.name(), request.description());
+        return categoryService.update(id, request.name(), request.description(), request.emoji());
+    }
+
+    /** Uploads the subject's icon (JPEG, PNG, GIF or WebP, up to 5 MB), replacing the previous one. */
+    @PostMapping(value = "/categories/{id}/image", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public CategoryResponse uploadCategoryImage(@PathVariable Long id, @RequestPart("file") MultipartFile file) {
+        return categoryService.uploadImage(id, file);
+    }
+
+    @DeleteMapping("/categories/{id}/image")
+    public CategoryResponse removeCategoryImage(@PathVariable Long id) {
+        return categoryService.removeImage(id);
     }
 
     @DeleteMapping("/categories/{id}")

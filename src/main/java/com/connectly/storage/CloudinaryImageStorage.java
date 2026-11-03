@@ -11,8 +11,8 @@ import java.util.Map;
 
 /**
  * Third-party API: Cloudinary stores and serves the images. Active when
- * {@code app.storage.provider=cloudinary}. Each user has one image (public id
- * {@code connectly/profile/user-<id>}); uploading again overwrites it.
+ * {@code app.storage.provider=cloudinary}. Each owner has one image per kind
+ * (public id {@code connectly/profile/user-<id>}, {@code connectly/category/category-<id>}); uploading again overwrites it.
  */
 @Service
 @ConditionalOnProperty(prefix = "app.storage", name = "provider", havingValue = "cloudinary")
@@ -34,32 +34,32 @@ public class CloudinaryImageStorage implements ImageStorage {
     }
 
     @Override
-    public String store(Long userId, ValidatedImage image, String previousUrl) {
+    public String store(ImageKind kind, Long ownerId, ValidatedImage image, String previousUrl) {
         // previousUrl needs no cleanup: the upload below overwrites the same public id.
         try {
             Map<?, ?> result = cloudinary.uploader().upload(image.bytes(), ObjectUtils.asMap(
-                    "public_id", publicId(userId),
+                    "public_id", publicId(kind, ownerId),
                     "overwrite", true,
                     "invalidate", true,
                     "resource_type", "image"));
             return (String) result.get("secure_url");
         } catch (Exception e) {
-            log.error("Cloudinary upload failed for user {}", userId, e);
+            log.error("Cloudinary upload failed for {} {}", kind, ownerId, e);
             throw new ServiceUnavailableException("The image service is not available right now");
         }
     }
 
     @Override
-    public void delete(Long userId, String imageUrl) {
+    public void delete(ImageKind kind, Long ownerId, String imageUrl) {
         try {
-            cloudinary.uploader().destroy(publicId(userId), ObjectUtils.asMap("invalidate", true));
+            cloudinary.uploader().destroy(publicId(kind, ownerId), ObjectUtils.asMap("invalidate", true));
         } catch (Exception e) {
-            log.warn("Cloudinary delete failed for user {}", userId, e);
+            log.warn("Cloudinary delete failed for {} {}", kind, ownerId, e);
         }
     }
 
-    private static String publicId(Long userId) {
-        return "connectly/profile/user-" + userId;
+    private static String publicId(ImageKind kind, Long ownerId) {
+        return "connectly/" + kind.folder() + "/" + kind.name(ownerId);
     }
 
     private static boolean isBlank(String value) {

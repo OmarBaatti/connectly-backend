@@ -9,6 +9,7 @@ import com.connectly.presence.PresenceService;
 import com.connectly.social.FriendshipRepository;
 import com.connectly.social.FriendshipStatus;
 import com.connectly.social.Relationship;
+import com.connectly.storage.ImageKind;
 import com.connectly.storage.ImageStorage;
 import com.connectly.storage.ImageValidator;
 import com.connectly.storage.ValidatedImage;
@@ -118,7 +119,7 @@ public class UserService {
     public UserResponse uploadProfileImage(Long userId, MultipartFile file) {
         User user = find(userId);
         ValidatedImage image = imageValidator.validate(file);
-        user.setProfileImageUrl(imageStorage.store(userId, image, user.getProfileImageUrl()));
+        user.setProfileImageUrl(imageStorage.store(ImageKind.PROFILE, userId, image, user.getProfileImageUrl()));
         return UserResponse.from(user);
     }
 
@@ -126,7 +127,7 @@ public class UserService {
     public UserResponse removeProfileImage(Long userId) {
         User user = find(userId);
         if (user.getProfileImageUrl() != null) {
-            imageStorage.delete(userId, user.getProfileImageUrl());
+            imageStorage.delete(ImageKind.PROFILE, userId, user.getProfileImageUrl());
             user.setProfileImageUrl(null);
         }
         return UserResponse.from(user);

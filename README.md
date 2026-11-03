@@ -66,7 +66,7 @@ mandatory.
 | `JWT_EXPIRATION_MINUTES` | `15` | Lifetime of the access token |
 | `JWT_REFRESH_DAYS` | `30` | Lifetime of the refresh token (the login session) |
 | `REFRESH_COOKIE_SECURE` | `false` | Set to `true` when the site is served over HTTPS, so the refresh cookie is never sent over plain HTTP |
-| `STORAGE_PROVIDER` | `local` | `local` saves profile images to `uploads/`; `cloudinary` uses Cloudinary |
+| `STORAGE_PROVIDER` | `local` | `local` saves profile pictures and subject icons to `uploads/`; `cloudinary` uses Cloudinary |
 | `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | - | Only for `cloudinary` |
 | `PUBLIC_BASE_URL` | `http://localhost:8080` | Address clients use to reach the server; builds image URLs |
 | `CORS_ALLOWED_ORIGINS` | `http://localhost:3000,http://localhost:5173` | Browser origins allowed to call the API |
@@ -81,7 +81,7 @@ Profile images work out of the box with `local` storage, so nobody needs an exte
 1. **Swagger UI**, <http://localhost:8080/swagger-ui.html>: log in with `POST /api/auth/login`, press *Authorize* and
    paste the token.
 2. **Postman**: import [postman/Connectly.postman_collection.json](postman/Connectly.postman_collection.json).
-   It contains every feature (107 requests with example payloads and tests) and is meant to be played from top to
+   It contains every feature (109 requests with example payloads and tests) and is meant to be played from top to
    bottom with *Run collection*. It uses three people: the main user, a second user, and the admin. Each request already
    carries the right token. The defaults of `adminEmail` and `adminPassword` match `.env.example`; if you changed
    `ADMIN_EMAIL`/`ADMIN_PASSWORD`, change those two collection variables too. Names are generated per run, so it can be
@@ -203,8 +203,8 @@ The complete, always up-to-date reference is Swagger UI. Summary (all paths need
 | Private messages | `POST`/`GET /api/conversations`, `GET`/`POST .../{id}/messages`, `PATCH`/`DELETE .../{id}/messages/{messageId}` |
 | Statistics | `GET /api/stats/rooms/top`, `/rooms/{id}/activity`, `/users/top`, `/countries`, `/me` |
 | Moderation (moderator, admin) | `/api/moderation/users`, `.../users/{id}/mutes`, `.../users/{id}/ban`, `/mutes`, `/bans`, `/reports` (+ `resolve`, `dismiss`), `/stats` |
-| Admin | `PATCH /api/admin/users/{id}/role`, `POST`/`PUT`/`DELETE /api/admin/categories`, `GET /api/admin/stats` |
-| Files (public) | `GET /files/profile/{name}` |
+| Admin | `PATCH /api/admin/users/{id}/role`, `POST`/`PUT`/`DELETE /api/admin/categories` (with an optional emoji), `POST`/`DELETE /api/admin/categories/{id}/image` (the subject's icon), `GET /api/admin/stats` |
+| Files (public) | `GET /files/profile/{name}`, `GET /files/category/{name}` |
 
 Lists are paginated (`page`/`size`, response with `totalElements` and `totalPages`); message feeds use a cursor
 (`before` / `nextBefore`) because they grow while being read. Every error has the same JSON shape (`status`, `error`,
@@ -285,7 +285,7 @@ so an author who later goes anonymous is hidden in old messages too.
 |---|---|---|
 | [apicountries.com](https://www.apicountries.com) | Countries with nationality ("Italian"), flag and coordinates, seeded at startup (a copy is bundled as a fallback) | no |
 | [OpenStreetMap Nominatim](https://nominatim.org) | Reverse geocoding: a position becomes a country and a region | no |
-| [Cloudinary](https://cloudinary.com) | Optional storage for profile images | only if `STORAGE_PROVIDER=cloudinary` |
+| [Cloudinary](https://cloudinary.com) | Optional storage for profile pictures and subject icons | only if `STORAGE_PROVIDER=cloudinary` |
 | [GeoNames](https://www.geonames.org) | Bundled list of the first-level divisions of every country (the regions) | no (data file) |
 | [Natural Earth](https://www.naturalearthdata.com) | Region polygons for the map (used by the frontend); each region carries the code of its polygon | no (data file) |
 
@@ -314,9 +314,9 @@ postman/                       Postman collection  docs/DESIGN.md              d
 ./mvnw test
 ```
 
-256 tests: unit tests for the pure logic (badge rules, geo maths, rate limiter, image validation, text validation, exception shielding), and integration tests
+267 tests: unit tests for the pure logic (badge rules, geo maths, rate limiter, image validation, text validation, exception shielding), and integration tests
 that run the whole stack against PostgreSQL and roll back afterwards, so they need the database from `.env` to be
-reachable. The Postman collection has 160 assertions of its own and can be run with Newman (see above).
+reachable. The Postman collection has 166 assertions of its own and can be run with Newman (see above).
 
 ## Known limitations and future work
 

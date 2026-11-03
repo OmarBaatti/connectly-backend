@@ -89,6 +89,10 @@ type Category {
     id: ID!
     name: String!
     description: String
+    "A default icon, shown when there is no image."
+    emoji: String
+    "The icon an admin uploaded."
+    imageUrl: String
     "The category's global chat room."
     roomId: ID
 }

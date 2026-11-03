@@ -4199,7 +4199,8 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('200', () => pm.response.to.have.status(200));"
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.test('seeded subjects start with an emoji icon', () => { const it = pm.response.json().find(c => c.name === 'IT'); pm.expect(it.emoji).to.be.a('string'); });"
                 ]
               }
             }
@@ -4228,9 +4229,9 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Chess {{runId}}\",\n  \"description\": \"Openings, puzzles and tournaments\"\n}"
+              "raw": "{\n  \"name\": \"Chess {{runId}}\",\n  \"description\": \"Openings, puzzles and tournaments\",\n  \"emoji\": \"♟️\"\n}"
             },
-            "description": "Admin only. Also creates the category's global chat room. Names are unique ignoring case (409). Saves `categoryId`."
+            "description": "Admin only. Also creates the category's global chat room. Names are unique ignoring case (409). Saves `categoryId`. Optional emoji (up to 16 characters) is the icon shown until an image is uploaded."
           },
           "event": [
             {
@@ -4239,7 +4240,8 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('201', () => pm.response.to.have.status(201));",
-                  "pm.collectionVariables.set('categoryId', pm.response.json().id);"
+                  "pm.collectionVariables.set('categoryId', pm.response.json().id);",
+                  "pm.test('the emoji is kept and there is no image yet', () => { pm.expect(pm.response.json().emoji).to.equal('♟️'); pm.expect(pm.response.json().imageUrl).to.equal(null); });"
                 ]
               }
             }
@@ -4269,9 +4271,9 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Chess and Go {{runId}}\",\n  \"description\": \"Board games of strategy\"\n}"
+              "raw": "{\n  \"name\": \"Chess and Go {{runId}}\",\n  \"description\": \"Board games of strategy\",\n  \"emoji\": \"♟️\"\n}"
             },
-            "description": "Admin only. The category's chat room is renamed with it."
+            "description": "Admin only. The category's chat room is renamed with it. Replaces the whole subject, so send the emoji too or it is cleared."
           },
           "event": [
             {
@@ -4284,6 +4286,82 @@
               }
             }
           ]
+        },
+        {
+          "name": "Upload a category icon",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.test('the image replaces the emoji as the icon', () => { const b = pm.response.json(); pm.expect(b.imageUrl).to.include('/files/category/category-'); pm.expect(b.emoji).to.be.a('string'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": "sample-avatar.png"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/categories/{{categoryId}}/image",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "categories",
+                "{{categoryId}}",
+                "image"
+              ]
+            },
+            "description": "Admin only. Sets the subject's icon from an image (JPEG, PNG, GIF or WebP, up to 5 MB; the type is read from the file's bytes and SVG is refused). It replaces the previous image, which is deleted. Errors: 400 or 415 for a file that is not an image, 403 for non-admins, 404 for an unknown subject."
+          }
+        },
+        {
+          "name": "Remove a category icon",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.test('back to the emoji', () => { const b = pm.response.json(); pm.expect(b.imageUrl).to.equal(null); pm.expect(b.emoji).to.be.a('string'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/categories/{{categoryId}}/image",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "categories",
+                "{{categoryId}}",
+                "image"
+              ]
+            },
+            "description": "Admin only. Deletes the uploaded image; the subject shows its emoji again."
+          }
         },
         {
           "name": "Delete category",

@@ -20,47 +20,49 @@ import java.util.UUID;
 @Slf4j
 public class LocalImageStorage implements ImageStorage {
 
-    static final String URL_PREFIX = "/files/profile/";
-
-    private final Path directory;
+    private final Path root;
     private final String urlBase;
 
     public LocalImageStorage(StorageProperties properties) {
-        this.directory = Path.of(properties.localDir()).toAbsolutePath().normalize().resolve("profile");
-        this.urlBase = trimTrailingSlash(properties.publicBaseUrl()) + URL_PREFIX;
+        this.root = Path.of(properties.localDir()).toAbsolutePath().normalize();
+        this.urlBase = trimTrailingSlash(properties.publicBaseUrl()) + "/files/";
     }
 
     @PostConstruct
-    void createDirectory() throws IOException {
-        Files.createDirectories(directory);
+    void createDirectories() throws IOException {
+        for (ImageKind kind : ImageKind.values()) {
+            Files.createDirectories(root.resolve(kind.folder()));
+        }
     }
 
+    /** The folder served at {@code /files/**}. */
     public Path rootDirectory() {
-        return directory.getParent();
+        return root;
     }
 
     @Override
-    public String store(Long userId, ValidatedImage image, String previousUrl) {
+    public String store(ImageKind kind, Long ownerId, ValidatedImage image, String previousUrl) {
         // The name is built here from trusted parts only: nothing from the client is used.
-        String filename = "user-" + userId + "-" + UUID.randomUUID() + "." + image.extension();
+        String filename = kind.name(ownerId) + "-" + UUID.randomUUID() + "." + image.extension();
         try {
-            Files.write(directory.resolve(filename), image.bytes());
+            Files.write(root.resolve(kind.folder()).resolve(filename), image.bytes());
         } catch (IOException e) {
-            log.error("Cannot save image for user {}", userId, e);
+            log.error("Cannot save {} image for {}", kind, ownerId, e);
             throw new ServiceUnavailableException("The image could not be saved");
         }
-        delete(userId, previousUrl);
-        return urlBase + filename;
+        delete(kind, ownerId, previousUrl);
+        return urlBase + kind.folder() + "/" + filename;
     }
 
     @Override
-    public void delete(Long userId, String imageUrl) {
-        if (imageUrl == null || !imageUrl.startsWith(urlBase)) {
+    public void delete(ImageKind kind, Long ownerId, String imageUrl) {
+        String prefix = urlBase + kind.folder() + "/";
+        if (imageUrl == null || !imageUrl.startsWith(prefix)) {
             return;
         }
-        String filename = Path.of(imageUrl.substring(urlBase.length())).getFileName().toString();
+        String filename = Path.of(imageUrl.substring(prefix.length())).getFileName().toString();
         try {
-            Files.deleteIfExists(directory.resolve(filename));
+            Files.deleteIfExists(root.resolve(kind.folder()).resolve(filename));
         } catch (IOException e) {
             log.warn("Could not delete old image {}", filename, e);
         }
