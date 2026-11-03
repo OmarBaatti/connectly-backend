@@ -9,7 +9,9 @@ public record ConversationResponse(
         Long id,
         UserSummary with,
         LastMessage lastMessage,
-        Instant lastActivityAt) {
+        Instant lastActivityAt,
+        /** Messages from the other person that this user has not opened yet. */
+        long unreadCount) {
 
     public record LastMessage(String content, Instant createdAt, boolean fromMe) {
     }

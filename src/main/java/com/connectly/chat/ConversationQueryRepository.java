@@ -22,7 +22,14 @@ public class ConversationQueryRepository {
     private static final String SELECT = """
             SELECT c.id, c.created_at, o.id AS other_id, o.username AS other_username,
                    o.profile_image_url AS other_image,
-                   lm.content AS last_content, lm.created_at AS last_at, lm.sender_id AS last_sender
+                   lm.content AS last_content, lm.created_at AS last_at, lm.sender_id AS last_sender,
+                   (SELECT count(*)
+                    FROM direct_messages dm2
+                    JOIN messages m2 ON m2.id = dm2.id
+                    WHERE dm2.conversation_id = c.id AND NOT m2.deleted AND m2.sender_id <> :me
+                      AND (CASE WHEN c.user_one_id = :me THEN c.user_one_read_at ELSE c.user_two_read_at END IS NULL
+                           OR m2.created_at > CASE WHEN c.user_one_id = :me THEN c.user_one_read_at ELSE c.user_two_read_at END)
+                   ) AS unread
             FROM conversations c
             JOIN users o ON o.id = CASE WHEN c.user_one_id = :me THEN c.user_two_id ELSE c.user_one_id END
             LEFT JOIN LATERAL (
@@ -74,6 +81,7 @@ public class ConversationQueryRepository {
                 rs.getLong("id"),
                 new UserSummary(rs.getLong("other_id"), rs.getString("other_username"), rs.getString("other_image")),
                 last,
-                (lastAt == null ? created : lastAt).toInstant());
+                (lastAt == null ? created : lastAt).toInstant(),
+                rs.getLong("unread"));
     }
 }

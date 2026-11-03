@@ -48,6 +48,13 @@ public class ConversationController {
         return service.list(principal.id(), conversationId, before, size);
     }
 
+    /** Marks the conversation as read for the caller, which clears its unread count. */
+    @PostMapping("/{conversationId}/read")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void markRead(@AuthenticationPrincipal AuthenticatedUser principal, @PathVariable Long conversationId) {
+        service.markRead(principal.id(), conversationId);
+    }
+
     @PostMapping("/{conversationId}/messages")
     @ResponseStatus(HttpStatus.CREATED)
     public DirectMessageResponse post(@AuthenticationPrincipal AuthenticatedUser principal,

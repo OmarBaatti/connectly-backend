@@ -33,8 +33,21 @@ public class Conversation {
     @Column(nullable = false, updatable = false)
     private Instant createdAt = Instant.now();
 
+    /** When each participant last opened the conversation; messages after it are unread. Null: never opened. */
+    private Instant userOneReadAt;
+    private Instant userTwoReadAt;
+
     public Conversation(User userOne, User userTwo) {
         this.userOne = userOne;
         this.userTwo = userTwo;
+    }
+
+    /** Records that {@code userId} has now seen everything in the conversation. */
+    public void markRead(Long userId, Instant at) {
+        if (userOne.getId().equals(userId)) {
+            userOneReadAt = at;
+        } else {
+            userTwoReadAt = at;
+        }
     }
 }

@@ -81,7 +81,7 @@ Profile images work out of the box with `local` storage, so nobody needs an exte
 1. **Swagger UI**, <http://localhost:8080/swagger-ui.html>: log in with `POST /api/auth/login`, press *Authorize* and
    paste the token.
 2. **Postman**: import [postman/Connectly.postman_collection.json](postman/Connectly.postman_collection.json).
-   It contains every feature (109 requests with example payloads and tests) and is meant to be played from top to
+   It contains every feature (115 requests with example payloads and tests) and is meant to be played from top to
    bottom with *Run collection*. It uses three people: the main user, a second user, and the admin. Each request already
    carries the right token. The defaults of `adminEmail` and `adminPassword` match `.env.example`; if you changed
    `ADMIN_EMAIL`/`ADMIN_PASSWORD`, change those two collection variables too. Names are generated per run, so it can be
@@ -200,7 +200,8 @@ The complete, always up-to-date reference is Swagger UI. Summary (all paths need
 | Reactions | `GET /api/reactions`; `PUT`/`DELETE` on `.../messages/{messageId}/reactions` (rooms and conversations) |
 | Reports | `POST` on `.../messages/{messageId}/reports` (rooms and conversations), `GET /api/reports/mine` |
 | Friends | `POST`/`GET /api/friends/requests`, `POST .../{id}/accept`, `DELETE .../{id}`, `GET /api/friends`, `DELETE /api/friends/{userId}` |
-| Private messages | `POST`/`GET /api/conversations`, `GET`/`POST .../{id}/messages`, `PATCH`/`DELETE .../{id}/messages/{messageId}` |
+| Private messages | `POST`/`GET /api/conversations` (each row has `unreadCount`), `POST .../{id}/read`, `GET`/`POST .../{id}/messages`, `PATCH`/`DELETE .../{id}/messages/{messageId}` |
+| Notifications | `GET /api/notifications/summary`: unread messages and conversations, friend requests waiting, active mute |
 | Statistics | `GET /api/stats/rooms/top`, `/rooms/{id}/activity`, `/users/top`, `/countries`, `/me` |
 | Moderation (moderator, admin) | `/api/moderation/users`, `.../users/{id}/mutes`, `.../users/{id}/ban`, `/mutes`, `/bans`, `/reports` (+ `resolve`, `dismiss`), `/stats` |
 | Admin | `PATCH /api/admin/users/{id}/role`, `POST`/`PUT`/`DELETE /api/admin/categories` (with an optional emoji), `POST`/`DELETE /api/admin/categories/{id}/image` (the subject's icon), `GET /api/admin/stats` |
@@ -314,9 +315,9 @@ postman/                       Postman collection  docs/DESIGN.md              d
 ./mvnw test
 ```
 
-267 tests: unit tests for the pure logic (badge rules, geo maths, rate limiter, image validation, text validation, exception shielding), and integration tests
+277 tests: unit tests for the pure logic (badge rules, geo maths, rate limiter, image validation, text validation, exception shielding), and integration tests
 that run the whole stack against PostgreSQL and roll back afterwards, so they need the database from `.env` to be
-reachable. The Postman collection has 166 assertions of its own and can be run with Newman (see above).
+reachable. The Postman collection has 177 assertions of its own and can be run with Newman (see above).
 
 ## Known limitations and future work
 

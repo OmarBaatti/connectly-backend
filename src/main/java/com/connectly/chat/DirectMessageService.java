@@ -72,6 +72,12 @@ public class DirectMessageService {
         return toResponse(message, Map.of(), sender);
     }
 
+    /** The caller has now seen everything in the conversation. Opening it is what marks it, not the server's polling. */
+    @Transactional
+    public void markRead(Long userId, Long conversationId) {
+        conversationAccess.require(userId, conversationId).markRead(userId, Instant.now());
+    }
+
     /** Newest first; same cursor rules as room messages. */
     @Transactional(readOnly = true)
     public CursorPage<DirectMessageResponse> list(Long userId, Long conversationId, Long before, int size) {
