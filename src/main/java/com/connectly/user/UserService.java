@@ -42,6 +42,9 @@ public class UserService {
     @Transactional(readOnly = true)
     public PublicUserResponse getPublicProfile(Long viewerId, Long userId) {
         User user = find(userId);
+        if (user.getDeletedAt() != null) {
+            throw new NotFoundException("User not found");
+        }
         UserLocation location = locationRepository.findByUserId(userId).orElse(null);
         return new PublicUserResponse(
                 user.getId(),

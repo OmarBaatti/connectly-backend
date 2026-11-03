@@ -25,7 +25,7 @@ public class ModUserQueryRepository {
                    (SELECT count(*) FROM message_reports r JOIN messages ms ON ms.id = r.message_id
                      WHERE ms.sender_id = u.id AND r.status = 'OPEN') AS open_reports
             FROM users u
-            WHERE 1 = 1
+            WHERE u.deleted_at IS NULL
             """;
 
     private final JdbcClient jdbc;

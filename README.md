@@ -81,7 +81,7 @@ Profile images work out of the box with `local` storage, so nobody needs an exte
 1. **Swagger UI**, <http://localhost:8080/swagger-ui.html>: log in with `POST /api/auth/login`, press *Authorize* and
    paste the token.
 2. **Postman**: import [postman/Connectly.postman_collection.json](postman/Connectly.postman_collection.json).
-   It contains every feature (115 requests with example payloads and tests) and is meant to be played from top to
+   It contains every feature (121 requests with example payloads and tests) and is meant to be played from top to
    bottom with *Run collection*. It uses three people: the main user, a second user, and the admin. Each request already
    carries the right token. The defaults of `adminEmail` and `adminPassword` match `.env.example`; if you changed
    `ADMIN_EMAIL`/`ADMIN_PASSWORD`, change those two collection variables too. Names are generated per run, so it can be
@@ -202,6 +202,7 @@ The complete, always up-to-date reference is Swagger UI. Summary (all paths need
 | Friends | `POST`/`GET /api/friends/requests`, `POST .../{id}/accept`, `DELETE .../{id}`, `GET /api/friends`, `DELETE /api/friends/{userId}` |
 | Private messages | `POST`/`GET /api/conversations` (each row has `unreadCount`), `POST .../{id}/read`, `GET`/`POST .../{id}/messages`, `PATCH`/`DELETE .../{id}/messages/{messageId}` |
 | Live updates | WebSocket at `/ws` (not in Swagger or Postman): first message `{"type":"auth","token":"<jwt>"}`, then `{"type":"watch","roomId":n}` and `{"type":"ping"}`; the server answers `ready`/`pong` and pushes notices `room`, `conversation` and `notifications` (no content: the browser then asks the REST endpoints) |
+| Account | `GET /api/users/me/export` (everything held about you, as a download), `DELETE /api/users/me` with `{"password"}` (deletes the account) |
 | Notifications | `GET /api/notifications/summary`: unread messages and conversations, friend requests waiting, active mute |
 | Statistics | `GET /api/stats/rooms/top`, `/rooms/{id}/activity`, `/users/top`, `/countries`, `/me` |
 | Moderation (moderator, admin) | `/api/moderation/users`, `.../users/{id}/mutes`, `.../users/{id}/ban`, `/mutes`, `/bans`, `/reports` (+ `resolve`, `dismiss`), `/stats` |
@@ -316,9 +317,9 @@ postman/                       Postman collection  docs/DESIGN.md              d
 ./mvnw test
 ```
 
-290 tests: unit tests for the pure logic (badge rules, geo maths, rate limiter, image validation, text validation, exception shielding), and integration tests
+298 tests: unit tests for the pure logic (badge rules, geo maths, rate limiter, image validation, text validation, exception shielding), and integration tests
 that run the whole stack against PostgreSQL and roll back afterwards, so they need the database from `.env` to be
-reachable. The Postman collection has 177 assertions of its own and can be run with Newman (see above).
+reachable. The Postman collection has 185 assertions of its own and can be run with Newman (see above).
 
 ## Known limitations and future work
 

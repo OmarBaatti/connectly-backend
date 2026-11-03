@@ -51,6 +51,9 @@ public class User {
     @Column(nullable = false, updatable = false)
     private Instant registeredAt = Instant.now();
 
+    /** Set when the person deleted their account; the row stays as an anonymous stub (see AccountService). */
+    private Instant deletedAt;
+
     @OneToOne(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     private UserLocation location;
 

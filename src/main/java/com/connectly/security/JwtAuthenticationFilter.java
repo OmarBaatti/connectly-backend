@@ -48,6 +48,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         if (header != null && header.startsWith(PREFIX)) {
             jwtService.parseUserId(header.substring(PREFIX.length()).trim())
                     .flatMap(userRepository::findById)
+                    .filter(user -> user.getDeletedAt() == null)
                     .filter(user -> !banRepository.existsByUserIdAndLiftedAtIsNull(user.getId()))
                     .ifPresent(this::authenticate);
         }

@@ -275,7 +275,7 @@ public class StatsRepository {
         for (Role role : Role.values()) {
             byRole.put(role, 0L);
         }
-        jdbc.sql("SELECT role, count(*) AS total FROM users GROUP BY role")
+        jdbc.sql("SELECT role, count(*) AS total FROM users WHERE deleted_at IS NULL GROUP BY role")
                 .query((rs, row) -> {
                     byRole.put(Role.valueOf(rs.getString("role")), rs.getLong("total"));
                     return null;
@@ -296,9 +296,9 @@ public class StatsRepository {
 
         return jdbc.sql("""
                         SELECT
-                          (SELECT count(*) FROM users) AS total_users,
-                          (SELECT count(*) FROM users WHERE registered_at >= :weekAgo) AS users_week,
-                          (SELECT count(*) FROM users WHERE registered_at >= :monthAgo) AS users_month,
+                          (SELECT count(*) FROM users WHERE deleted_at IS NULL) AS total_users,
+                          (SELECT count(*) FROM users WHERE deleted_at IS NULL AND registered_at >= :weekAgo) AS users_week,
+                          (SELECT count(*) FROM users WHERE deleted_at IS NULL AND registered_at >= :monthAgo) AS users_month,
                           (SELECT count(DISTINCT user_id) FROM bans WHERE lifted_at IS NULL) AS banned,
                           (SELECT count(*) FROM room_messages rm JOIN messages m ON m.id = rm.id WHERE NOT m.deleted) AS room_messages,
                           (SELECT count(*) FROM direct_messages dm JOIN messages m ON m.id = dm.id WHERE NOT m.deleted) AS direct_messages,
