@@ -47,7 +47,7 @@ Check it is up: <http://localhost:8080/actuator/health>.
 ### What happens on the first start
 
 The app creates its tables, then seeds the global chat room, the 250 countries (from apicountries.com, with a copy
-bundled in case that service is down), about 3,860 regions (bundled GeoNames data), the 12 interest categories, every
+bundled in case that service is down), about 4,100 regions (bundled GeoNames data plus the regions the map draws), the 12 interest categories, every
 chat room that goes with them, and, if `ADMIN_EMAIL` and `ADMIN_PASSWORD` are set, the first admin account.
 Starting again changes nothing.
 
@@ -81,7 +81,7 @@ Profile images work out of the box with `local` storage, so nobody needs an exte
 1. **Swagger UI**, <http://localhost:8080/swagger-ui.html>: log in with `POST /api/auth/login`, press *Authorize* and
    paste the token.
 2. **Postman**: import [postman/Connectly.postman_collection.json](postman/Connectly.postman_collection.json).
-   It contains every feature (95 requests with example payloads and tests) and is meant to be played from top to
+   It contains every feature (98 requests with example payloads and tests) and is meant to be played from top to
    bottom with *Run collection*. It uses three people: the main user, a second user, and the admin. Each request already
    carries the right token. The defaults of `adminEmail` and `adminPassword` match `.env.example`; if you changed
    `ADMIN_EMAIL`/`ADMIN_PASSWORD`, change those two collection variables too. Names are generated per run, so it can be
@@ -194,6 +194,7 @@ The complete, always up-to-date reference is Swagger UI. Summary (all paths need
 | Profile | `GET`/`PATCH /api/users/me`, `PUT /api/users/me/password`, `POST`/`DELETE /api/users/me/profile-image`, `GET /api/users/{id}` |
 | Location | `GET`/`PUT`/`DELETE /api/users/me/location`, `GET /api/users/nearby` |
 | Rooms | `GET /api/rooms` (filters `type`, `q`, `countryCode`, `sort`), `GET /api/rooms/{id}`, `GET /api/categories` |
+| Map zones | `GET /api/zones` (global room and every country with its room), `GET /api/zones/countries/{code}/regions` (regions that have a map polygon, with their rooms) |
 | Messages | `GET`/`POST /api/rooms/{id}/messages`, `PATCH`/`DELETE /api/rooms/{id}/messages/{messageId}` |
 | Reactions | `GET /api/reactions`; `PUT`/`DELETE` on `.../messages/{messageId}/reactions` (rooms and conversations) |
 | Reports | `POST` on `.../messages/{messageId}/reports` (rooms and conversations), `GET /api/reports/mine` |
@@ -285,6 +286,7 @@ so an author who later goes anonymous is hidden in old messages too.
 | [OpenStreetMap Nominatim](https://nominatim.org) | Reverse geocoding: a position becomes a country and a region | no |
 | [Cloudinary](https://cloudinary.com) | Optional storage for profile images | only if `STORAGE_PROVIDER=cloudinary` |
 | [GeoNames](https://www.geonames.org) | Bundled list of the first-level divisions of every country (the regions) | no (data file) |
+| [Natural Earth](https://www.naturalearthdata.com) | Region polygons for the map (used by the frontend); each region carries the code of its polygon | no (data file) |
 
 The legacy REST Countries API was shut down and its replacement needs a key, which is why countries come from
 apicountries.com.
@@ -311,9 +313,9 @@ postman/                       Postman collection  docs/DESIGN.md              d
 ./mvnw test
 ```
 
-216 tests: unit tests for the pure logic (badge rules, geo maths, rate limiter, image validation, text validation, exception shielding), and integration tests
+224 tests: unit tests for the pure logic (badge rules, geo maths, rate limiter, image validation, text validation, exception shielding), and integration tests
 that run the whole stack against PostgreSQL and roll back afterwards, so they need the database from `.env` to be
-reachable. The Postman collection has 131 assertions of its own and can be run with Newman (see above).
+reachable. The Postman collection has 141 assertions of its own and can be run with Newman (see above).
 
 ## Known limitations and future work
 
@@ -330,4 +332,4 @@ reachable. The Postman collection has 131 assertions of its own and can be run w
 ## Credits
 
 Reverse geocoding by [OpenStreetMap Nominatim](https://nominatim.org) (data © OpenStreetMap contributors, ODbL).
-Region names come from [GeoNames](https://www.geonames.org), licensed under CC BY 4.0.
+Region names come from [GeoNames](https://www.geonames.org), licensed under CC BY 4.0. Region shapes on the map come from [Natural Earth](https://www.naturalearthdata.com), public domain.

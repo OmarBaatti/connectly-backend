@@ -16,7 +16,7 @@ Decisions taken and the reasons behind them, the status against the exam require
 | Validation and error handling | Bean Validation + `@RestControllerAdvice` | done |
 | 2+ third-party APIs used in real logic | apicountries.com (countries), Nominatim (regions, geocoding), Cloudinary (optional) | done: countries and Nominatim run for real; Cloudinary is written against the official SDK but was never run against an account (no keys) |
 | GitHub repo + README | README with overview, run instructions (Docker and local), variables, features | done |
-| Postman collection covering everything | 95 requests that run top to bottom with three users; verified with Newman, also against a fresh Docker deployment | done |
+| Postman collection covering everything | 98 requests that run top to bottom with three users; verified with Newman, also against a fresh Docker deployment | done |
 | Extras | GraphQL, rate limiting, statistics | done (WebSocket chat skipped) |
 
 ## Domain model
@@ -80,7 +80,7 @@ Labels are computed when reading, so a user who switches to anonymous is hidden 
 ## Roadmap
 
 1. Skeleton (done): Maven, config, health, security stub
-2. Entities and seed data (done): 20 tables, global room, 250 countries and ~3,860 regions with rooms, 12 interest categories with rooms
+2. Entities and seed data (done): 20 tables, global room, 250 countries and ~4,100 regions with rooms, 12 interest categories with rooms
 3. Auth (done): register, login, JWT filter, roles, first admin from env, structured errors
 4. Users and profile image (done): profile, password, image upload (local or Cloudinary)
 5. Location modes, geocoding with Nominatim, nearby users (done)
@@ -171,3 +171,7 @@ Labels are computed when reading, so a user who switches to anonymous is hidden 
 - **Placeholders warn instead of failing.** The Docker quick start works with the example secrets, so refusing to start would make the project harder to try; a loud startup warning that names the setting (never the value) keeps the risk visible.
 - **GraphQL has a breadth limit as well as a depth limit.** Depth alone does not stop a shallow query that repeats one field thousands of times under aliases.
 - **A brittle test was fixed on the way:** one persistence test asserted that the messages table contained *exactly* two rows and broke as soon as any other test data existed; it now checks that its own rows are present.
+- **The backend says which chat a map click opens; the polygons are the frontend's static files.** `GET /api/zones` returns the global room and every country with its room; `GET /api/zones/countries/{code}/regions` returns the regions that have a polygon, each with its room and polygon code. Shapes are large, never change and cache well, so they are files served by the web host, not API responses; the API stays small (about 20 KB for all countries).
+- **Regions are linked to polygons by a `code`, not by name.** A nullable, unique `regions.code` holds the polygon's code. Matching names across datasets is unreliable (GeoNames says "Lombardy", Natural Earth "Lombardia"; only about half matched), so the link is made once, offline, by a build script in the frontend repo: first by the GeoNames code Natural Earth carries, then by name, then by position (the region whose cities fall inside the polygon). The seeder tags existing rows that have no code yet, so an existing database upgrades in place.
+- **Same level as the user's region, or no polygons.** Natural Earth's "first level" differs from GeoNames' in some countries (110 Italian provinces against 20 regions). For each country the script tries Natural Earth's polygons as they are, grouped by its `region` field, or grouped by `geonunit`, keeps the cut that matches the backend best, and skips countries where none fits (Kenya, for instance). Drawing regions at a different level than the one users are placed in would be worse than a country that is one zone.
+- **Polygons with no region become regions.** Where a polygon matched nothing it is added to the seed list with its own room, so everything drawn on the map has a chat; regions without a polygon stay in the database, without a code, and still work for location.

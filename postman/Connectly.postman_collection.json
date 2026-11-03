@@ -1201,6 +1201,120 @@
       ]
     },
     {
+      "name": "Zones",
+      "description": "What the map needs to turn a click into a chat: the global room and every country with its room, and the regions of a country that have a polygon on the map.",
+      "item": [
+        {
+          "name": "Countries and the global room",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('has the global room', () => pm.expect(body.globalRoomId).to.be.a('number'));",
+                  "pm.test('lists every country with a room', () => {",
+                  "  pm.expect(body.countries.length).to.be.above(200);",
+                  "  body.countries.forEach(c => pm.expect(c.roomId).to.be.a('number'));",
+                  "});",
+                  "const italy = body.countries.find(c => c.code === 'IT');",
+                  "pm.test('Italy has 20 regions with a polygon', () => pm.expect(italy.mappedRegions).to.equal(20));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/zones",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "zones"
+              ]
+            },
+            "description": "The id of the global room and every country with the chat room it opens and how many of its regions have a polygon on the map. Needs a login."
+          }
+        },
+        {
+          "name": "Regions of a country",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "const regions = pm.response.json();",
+                  "pm.test('Italy has 20 mapped regions', () => pm.expect(regions.length).to.equal(20));",
+                  "pm.test('each has a code, a name and a room', () => regions.forEach(r => {",
+                  "  pm.expect(r.code).to.be.a('string'); pm.expect(r.name).to.be.a('string'); pm.expect(r.roomId).to.be.a('number');",
+                  "}));",
+                  "pm.test('includes Lazio', () => pm.expect(regions.map(r => r.name)).to.include('Lazio'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/zones/countries/IT/regions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "zones",
+                "countries",
+                "IT",
+                "regions"
+              ]
+            },
+            "description": "The regions of one country that have a polygon on the map, sorted by name, each with the room it opens and the code of its polygon. The country code is case-insensitive. Errors: 404 unknown country."
+          }
+        },
+        {
+          "name": "Regions of an unknown country (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('404', () => pm.response.to.have.status(404));",
+                  "pm.test('generic message', () => pm.expect(pm.response.json().message).to.equal('Country not found'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/zones/countries/QQ/regions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "zones",
+                "countries",
+                "QQ",
+                "regions"
+              ]
+            },
+            "description": "An unknown country code is a 404."
+          }
+        }
+      ]
+    },
+    {
       "name": "Messages",
       "item": [
         {

@@ -13,8 +13,10 @@ import org.springframework.boot.ApplicationRunner;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.support.TransactionTemplate;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -108,17 +110,37 @@ public class DataSeeder implements ApplicationRunner {
     private void seedRegions() {
         Map<String, Country> countriesByCode = countryRepository.findAll().stream()
                 .collect(Collectors.toMap(Country::getCode, c -> c));
-        Set<String> existing = regionRepository.findAllWithCountry().stream()
-                .map(r -> r.getCountry().getCode() + "|" + r.getName())
-                .collect(Collectors.toSet());
-        List<Region> created = regionDataProvider.load().stream()
-                .filter(r -> countriesByCode.containsKey(r.countryCode()))
-                .filter(r -> !existing.contains(r.countryCode() + "|" + r.name()))
-                .map(r -> new Region(r.name(), countriesByCode.get(r.countryCode())))
-                .toList();
+        List<Region> known = regionRepository.findAllWithCountry();
+        Map<String, Region> existing = known.stream()
+                .collect(Collectors.toMap(r -> r.getCountry().getCode() + "|" + r.getName(), r -> r, (a, b) -> a));
+        Set<String> usedCodes = known.stream().map(Region::getCode).filter(Objects::nonNull).collect(Collectors.toSet());
+
+        List<Region> created = new ArrayList<>();
+        int tagged = 0;
+        for (RegionData data : regionDataProvider.load()) {
+            Country country = countriesByCode.get(data.countryCode());
+            if (country == null) {
+                continue;
+            }
+            Region region = existing.get(data.countryCode() + "|" + data.name());
+            boolean codeFree = data.code() != null && !usedCodes.contains(data.code());
+            if (region == null) {
+                created.add(new Region(data.name(), country, codeFree ? data.code() : null));
+            } else if (region.getCode() == null && codeFree) {
+                // A region that already exists (from an earlier version) learns which polygon draws it.
+                region.setCode(data.code());
+                tagged++;
+            }
+            if (codeFree) {
+                usedCodes.add(data.code());
+            }
+        }
         regionRepository.saveAll(created);
         if (!created.isEmpty()) {
             log.info("Created {} regions", created.size());
+        }
+        if (tagged > 0) {
+            log.info("Linked {} existing regions to their map polygons", tagged);
         }
 
         // Every region must have exactly one chat room, also if an earlier run stopped halfway.

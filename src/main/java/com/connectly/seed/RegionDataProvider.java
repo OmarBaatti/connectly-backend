@@ -11,7 +11,8 @@ import java.util.List;
 
 /**
  * Reads the regions list bundled in the jar. It comes from the GeoNames admin1 codes file
- * (CC BY 4.0, https://www.geonames.org), which lists the first-level divisions of every country.
+ * (CC BY 4.0, https://www.geonames.org), which lists the first-level divisions of every country, plus the
+ * regions that Natural Earth draws and GeoNames lacks. Each region that has a map polygon carries its code.
  */
 @Component
 public class RegionDataProvider {

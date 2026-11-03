@@ -52,6 +52,31 @@ class DataSeederTest {
     }
 
     @Test
+    void seededRegionsCarryTheCodeOfTheirMapPolygon() {
+        seeder.seed();
+
+        assertThat(regionRepository.findAllWithCountry())
+                .filteredOn(r -> r.getCountry().getCode().equals("IT"))
+                .allSatisfy(region -> assertThat(region.getCode()).as(region.getName()).isNotBlank());
+        assertThat(regionRepository.findAll().stream().map(r -> r.getCode()).filter(java.util.Objects::nonNull).toList())
+                .isNotEmpty().doesNotHaveDuplicates();
+    }
+
+    @Test
+    void aRegionFromAnEarlierVersionWithoutACodeGetsItsPolygonLinked() {
+        seeder.seed();
+        var lazio = regionRepository.findAllWithCountry().stream()
+                .filter(r -> r.getCountry().getCode().equals("IT") && r.getName().equals("Lazio")).findFirst().orElseThrow();
+        String code = lazio.getCode();
+        lazio.setCode(null);
+        regionRepository.saveAndFlush(lazio);
+
+        seeder.seed();
+
+        assertThat(lazio.getCode()).isEqualTo(code);
+    }
+
+    @Test
     void seedingTwiceDoesNotDuplicateAnything() {
         seeder.seed();
         long countries = countryRepository.count();
