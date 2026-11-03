@@ -23,6 +23,8 @@ public interface DirectMessageRepository extends JpaRepository<DirectMessage, Lo
     List<DirectMessage> findBefore(@Param("conversationId") Long conversationId, @Param("before") Long before,
                                    Pageable pageable);
 
+    boolean existsBySenderIdAndConversationId(Long senderId, Long conversationId);
+
     @Query("""
             select m from DirectMessage m join fetch m.sender
             where m.id = :id and m.conversation.id = :conversationId and m.deleted = false""")

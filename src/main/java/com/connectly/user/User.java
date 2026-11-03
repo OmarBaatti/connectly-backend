@@ -40,6 +40,10 @@ public class User {
     @Column(nullable = false, columnDefinition = "boolean default true")
     private boolean listed = true;
 
+    /** Whether anyone can start a private chat with this user. When off, only friends (and people they wrote to first) can. */
+    @Column(nullable = false, columnDefinition = "boolean default true")
+    private boolean allowStrangerMessages = true;
+
     /** Whether others can see when this user is online. */
     @Column(nullable = false, columnDefinition = "boolean default true")
     private boolean showOnline = true;

@@ -191,7 +191,7 @@ The complete, always up-to-date reference is Swagger UI. Summary (all paths need
 | Area | Endpoints |
 |---|---|
 | Auth (public) | `POST /api/auth/register`, `POST /api/auth/login`, `POST /api/auth/refresh`, `POST /api/auth/logout`; `GET /api/auth/me` |
-| Profile | `GET`/`PATCH /api/users/me`, `PUT /api/users/me/password`, `POST`/`DELETE /api/users/me/profile-image`, `GET /api/users/{id}` (with online status and your relationship to them), `GET`/`PUT /api/users/me/privacy` (appear in the list, show online status) |
+| Profile | `GET`/`PATCH /api/users/me`, `PUT /api/users/me/password`, `POST`/`DELETE /api/users/me/profile-image`, `GET /api/users/{id}` (with online status and your relationship to them), `GET`/`PUT /api/users/me/privacy` (appear in the list, show online status, accept messages from strangers) |
 | People | `GET /api/people` (search, scopes ALL, NEARBY, ZONE, FRIENDS, ONLINE, and filters that combine: `countryCode`, `regionCode`, `maxDistanceKm`, `interests`, `friendsOnly`, `onlineOnly`) |
 | Interests | `GET`/`PUT /api/users/me/interests` (up to 10 subjects; a profile lists them) |
 | Location | `GET`/`PUT`/`DELETE /api/users/me/location`, `GET /api/users/nearby`, `GET /api/map/pins` (people in a map area, grouped by zoom) |
@@ -319,9 +319,9 @@ postman/                       Postman collection  docs/DESIGN.md              d
 ./mvnw test
 ```
 
-323 tests: unit tests for the pure logic (badge rules, geo maths, rate limiter, image validation, text validation, exception shielding), and integration tests
+331 tests: unit tests for the pure logic (badge rules, geo maths, rate limiter, image validation, text validation, exception shielding), and integration tests
 that run the whole stack against PostgreSQL and roll back afterwards, so they need the database from `.env` to be
-reachable. The Postman collection has 209 assertions of its own and can be run with Newman (see above).
+reachable. The Postman collection has 215 assertions of its own and can be run with Newman (see above).
 
 ## Known limitations and future work
 

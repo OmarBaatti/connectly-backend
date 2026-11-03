@@ -5525,6 +5525,88 @@
           ]
         },
         {
+          "name": "Stop strangers from messaging me",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/users/me/privacy",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "me",
+                "privacy"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"allowStrangerMessages\": false\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.test('setting is false', () => pm.expect(pm.response.json().allowStrangerMessages).to.eql(false));",
+                  "pm.test('the other settings are kept', () => pm.expect(pm.response.json()).to.have.property('listed'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Allow strangers to message me again",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/users/me/privacy",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "me",
+                "privacy"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"allowStrangerMessages\": true\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.test('setting is true', () => pm.expect(pm.response.json().allowStrangerMessages).to.eql(true));",
+                  "pm.test('the other settings are kept', () => pm.expect(pm.response.json()).to.have.property('listed'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
           "name": "Clear my interests",
           "request": {
             "method": "PUT",

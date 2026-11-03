@@ -21,7 +21,8 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Private conversations between two users. Anyone can message anyone; only the two participants
+ * Private conversations between two users. Anyone can message anyone who accepts strangers (the default), friends
+ * can always message each other; only the two participants
  * can read a conversation. Moderators do not browse private chats: they only see a message that
  * a participant reported.
  */
@@ -39,6 +40,7 @@ public class DirectMessageService {
     private final UserRepository userRepository;
     private final MuteGuard muteGuard;
     private final ReactionService reactionService;
+    private final MessagePolicy messagePolicy;
     private final ApplicationEventPublisher events;
 
     /** Finds the conversation with another user, creating it on first use. */
@@ -55,6 +57,9 @@ public class DirectMessageService {
 
         var existing = conversationRepository.findByUserOneIdAndUserTwoId(first.getId(), second.getId());
         boolean created = existing.isEmpty();
+        if (created) {
+            messagePolicy.require(me.getId(), other);
+        }
         Conversation conversation = existing.orElseGet(() -> conversationRepository.saveAndFlush(new Conversation(first, second)));
         ConversationResponse response = conversationQueries.findOne(userId, conversation.getId())
                 .orElseThrow(() -> new NotFoundException("Conversation not found"));
@@ -75,6 +80,8 @@ public class DirectMessageService {
     public DirectMessageResponse post(Long userId, Long conversationId, String content, Long replyToId) {
         Conversation conversation = conversationAccess.require(userId, conversationId);
         muteGuard.ensureNotMuted(userId);
+        User recipient = conversation.getUserOne().getId().equals(userId) ? conversation.getUserTwo() : conversation.getUserOne();
+        messagePolicy.require(userId, recipient);
         User sender = userRepository.getReferenceById(userId);
         DirectMessage message = new DirectMessage(sender, requireText(content), conversation);
         if (replyToId != null) {

@@ -21,6 +21,8 @@ public record PublicUserResponse(
         boolean online,
         /** How the viewer is connected to them. */
         Relationship relationship,
+        /** Whether the viewer may start a private chat with them (they accept strangers, or are friends). */
+        boolean canMessage,
         /** The subjects they are interested in. */
         java.util.List<com.connectly.interest.InterestResponse> interests) {
 }

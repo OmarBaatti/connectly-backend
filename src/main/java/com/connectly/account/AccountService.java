@@ -53,7 +53,8 @@ public class AccountService {
         return new AccountExport(
                 Instant.now(),
                 new AccountExport.Profile(user.getId(), user.getEmail(), user.getUsername(), user.getFirstName(), user.getLastName(),
-                        user.getRole(), user.getRegisteredAt(), user.getProfileImageUrl(), user.isListed(), user.isShowOnline()),
+                        user.getRole(), user.getRegisteredAt(), user.getProfileImageUrl(), user.isListed(), user.isShowOnline(),
+                        user.isAllowStrangerMessages()),
                 locations.findByUserId(userId).map(AccountService::toExport).orElse(null),
                 friends(userId),
                 roomMessages(userId),

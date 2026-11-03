@@ -33,6 +33,7 @@ public class UserService {
     private final PresenceService presence;
     private final FriendshipRepository friendshipRepository;
     private final com.connectly.interest.InterestService interestService;
+    private final com.connectly.chat.MessagePolicy messagePolicy;
 
     @Transactional(readOnly = true)
     public UserResponse getMe(Long userId) {
@@ -57,6 +58,7 @@ public class UserService {
                 locationService.publicLocationOf(location),
                 user.isShowOnline() && presence.isOnline(userId),
                 relationshipOf(viewerId, userId),
+                !viewerId.equals(userId) && messagePolicy.allows(viewerId, user),
                 interestService.of(userId));
     }
 
@@ -85,6 +87,9 @@ public class UserService {
         }
         if (request.showOnline() != null) {
             user.setShowOnline(request.showOnline());
+        }
+        if (request.allowStrangerMessages() != null) {
+            user.setAllowStrangerMessages(request.allowStrangerMessages());
         }
         return PrivacyResponse.from(user);
     }

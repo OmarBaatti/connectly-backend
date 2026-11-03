@@ -20,7 +20,8 @@ public record AccountExport(
         List<Reaction> reactionsGiven) {
 
     public record Profile(Long id, String email, String username, String firstName, String lastName, Role role,
-                          Instant registeredAt, String profileImageUrl, boolean listed, boolean showOnline) {
+                          Instant registeredAt, String profileImageUrl, boolean listed, boolean showOnline,
+                          boolean allowStrangerMessages) {
     }
 
     public record Location(LocationMode mode, String countryCode, String countryName, String regionName,
