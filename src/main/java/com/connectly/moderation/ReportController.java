@@ -1,5 +1,6 @@
 package com.connectly.moderation;
 
+import com.connectly.common.PlainText;
 import com.connectly.common.PageResponse;
 import com.connectly.security.AuthenticatedUser;
 import jakarta.validation.Valid;
@@ -18,7 +19,7 @@ public class ReportController {
 
     private final ReportService reportService;
 
-    public record ReportRequest(@NotBlank @Size(max = 500) String reason) {
+    public record ReportRequest(@NotBlank @Size(max = 500) @PlainText String reason) {
     }
 
     @PostMapping("/api/rooms/{roomId}/messages/{messageId}/reports")

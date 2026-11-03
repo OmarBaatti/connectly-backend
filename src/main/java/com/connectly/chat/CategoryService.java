@@ -1,5 +1,6 @@
 package com.connectly.chat;
 
+import com.connectly.common.AuditLog;
 import com.connectly.common.ConflictException;
 import com.connectly.common.NotFoundException;
 import lombok.RequiredArgsConstructor;
@@ -41,6 +42,7 @@ public class CategoryService {
         }
         Category category = categoryRepository.save(new Category(trimmed, clean(description)));
         InterestChatRoom room = roomRepository.save(new InterestChatRoom(category, null));
+        AuditLog.info("CATEGORY_CREATED", "category", category.getId());
         return toResponse(category, room);
     }
 
@@ -70,6 +72,7 @@ public class CategoryService {
         if (!rooms.isEmpty() && messageRepository.existsByRoomIdIn(rooms.stream().map(InterestChatRoom::getId).toList())) {
             throw new ConflictException("This category's chat has messages and cannot be deleted");
         }
+        AuditLog.info("CATEGORY_DELETED", "category", id);
         roomRepository.deleteAll(rooms);
         categoryRepository.delete(category);
     }

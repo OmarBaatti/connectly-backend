@@ -353,6 +353,32 @@ class GraphQlIntegrationTest extends IntegrationTestBase {
         gql(viewer, "{ __schema { types { name } } }").andExpect(jsonPath("$.errors").doesNotExist());
     }
 
+    @Test
+    void aQueryThatRepeatsOneFieldThousandsOfTimesIsRefused() throws Exception {
+        // Shallow but wide: the depth limit cannot stop this, the complexity limit does.
+        StringBuilder wide = new StringBuilder("{ ");
+        for (int i = 0; i < 400; i++) {
+            wide.append("a").append(i).append(": me { id } ");
+        }
+        wide.append("}");
+
+        gql(viewer, wide.toString())
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.errors[0].message").value(containsString("maximum query complexity exceeded")));
+        gql(viewer, "{ a: me { id } b: me { username } }").andExpect(jsonPath("$.errors").doesNotExist());
+    }
+
+    @Test
+    void hostileTextInGraphQlArgumentsIsRefusedLikeInRest() throws Exception {
+        gql(viewer, "query($t: String!) { search(text: $t) { __typename } }", Map.of("t", "a\u0000b"))
+                .andExpect(jsonPath("$.errors[0].extensions.classification").value("BAD_REQUEST"));
+        gql(viewer, "query($t: String) { rooms(text: $t) { totalElements } }", Map.of("t", "x‮y"))
+                .andExpect(jsonPath("$.errors[0].extensions.classification").value("BAD_REQUEST"));
+        gql(viewer, "mutation($i: PostMessageInput!) { postMessage(input: $i) { id } }",
+                Map.of("i", Map.of("roomId", global.getId().toString(), "content", "nul\u0000byte")))
+                .andExpect(jsonPath("$.errors[0].extensions.violations[0].field").value("content"));
+    }
+
     // --- helpers -------------------------------------------------------------------------
 
     private ResultActions gql(User user, String query) throws Exception {

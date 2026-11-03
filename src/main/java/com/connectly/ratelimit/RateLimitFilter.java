@@ -1,5 +1,6 @@
 package com.connectly.ratelimit;
 
+import com.connectly.common.AuditLog;
 import com.connectly.ratelimit.RateLimiter.Decision;
 import com.connectly.security.AuthenticatedUser;
 import com.connectly.security.RestErrorHandlers;
@@ -54,6 +55,7 @@ public class RateLimitFilter extends OncePerRequestFilter {
             String client = rule.scope() == RateLimitRules.Scope.USER && user != null ? "user:" + user : "ip:" + address;
             Decision decision = limiter.tryAcquire(rule.name() + "|" + client, rule.limit(), rule.window());
             if (!decision.allowed()) {
+                AuditLog.warn("RATE_LIMITED", "rule", rule.name(), "client", client);
                 errors.tooManyRequests(request, response, decision.retryAfterSeconds());
                 return;
             }

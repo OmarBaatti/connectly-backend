@@ -1,5 +1,6 @@
 package com.connectly.ratelimit;
 
+import com.connectly.common.AuditLog;
 import com.connectly.common.TooManyRequestsException;
 import com.connectly.ratelimit.RateLimiter.Decision;
 import lombok.RequiredArgsConstructor;
@@ -30,6 +31,7 @@ public class LoginAttemptTracker {
         }
         Decision decision = limiter.peek(key(email), MAX_FAILURES, WINDOW);
         if (!decision.allowed()) {
+            AuditLog.warn("LOGIN_LOCKED", "email", email, "retryAfterSeconds", decision.retryAfterSeconds());
             throw new TooManyRequestsException(
                     "Too many failed login attempts. Try again in " + decision.retryAfterSeconds() + " seconds.",
                     decision.retryAfterSeconds());

@@ -1,5 +1,6 @@
 package com.connectly.auth;
 
+import com.connectly.common.PlainText;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
@@ -20,9 +21,9 @@ public record RegisterRequest(
         @Pattern(regexp = "^(?=.*[A-Za-z])(?=.*\\d).+$", message = "must contain at least one letter and one digit")
         String password,
 
-        @NotBlank @Size(max = 50)
+        @NotBlank @Size(max = 50) @PlainText
         String firstName,
 
-        @NotBlank @Size(max = 50)
+        @NotBlank @Size(max = 50) @PlainText
         String lastName) {
 }

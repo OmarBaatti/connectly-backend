@@ -1,5 +1,6 @@
 package com.connectly.user;
 
+import com.connectly.common.AuditLog;
 import com.connectly.common.BadRequestException;
 import com.connectly.common.ForbiddenException;
 import com.connectly.common.NotFoundException;
@@ -25,6 +26,7 @@ public class RoleService {
             throw new BadRequestException("You cannot change your own role");
         }
         User target = userRepository.findById(targetId).orElseThrow(() -> new NotFoundException("User not found"));
+        AuditLog.info("ROLE_CHANGED", "actor", actor.id(), "target", targetId, "from", target.getRole(), "to", newRole);
         target.setRole(newRole);
         return UserResponse.from(target);
     }

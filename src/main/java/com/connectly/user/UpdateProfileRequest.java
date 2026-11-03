@@ -1,5 +1,6 @@
 package com.connectly.user;
 
+import com.connectly.common.PlainText;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
@@ -9,7 +10,7 @@ public record UpdateProfileRequest(
                 message = "must be 3-30 characters: letters, digits and underscore")
         String username,
 
-        @Size(min = 1, max = 50) String firstName,
+        @Size(min = 1, max = 50) @PlainText String firstName,
 
-        @Size(min = 1, max = 50) String lastName) {
+        @Size(min = 1, max = 50) @PlainText String lastName) {
 }

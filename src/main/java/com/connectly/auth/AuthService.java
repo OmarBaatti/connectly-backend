@@ -1,5 +1,6 @@
 package com.connectly.auth;
 
+import com.connectly.common.AuditLog;
 import com.connectly.common.ConflictException;
 import com.connectly.common.ForbiddenException;
 import com.connectly.common.NotFoundException;
@@ -42,6 +43,7 @@ public class AuthService {
         // New users start anonymous: nothing about their location is visible until they choose.
         user.setLocation(new UserLocation(user));
         userRepository.save(user);
+        AuditLog.info("REGISTERED", "user", user.getId());
         return toResponse(user);
     }
 
@@ -54,12 +56,15 @@ public class AuthService {
                 // Same message for unknown email and wrong password, so emails cannot be probed.
                 .orElseThrow(() -> {
                     loginAttempts.recordFailure(email);
+                    AuditLog.warn("LOGIN_FAILED", "email", email);
                     return new UnauthorizedException("Invalid email or password");
                 });
         loginAttempts.clear(email);
         if (banRepository.existsByUserIdAndLiftedAtIsNull(user.getId())) {
+            AuditLog.warn("LOGIN_BANNED", "user", user.getId());
             throw new ForbiddenException("This account is banned");
         }
+        AuditLog.info("LOGIN", "user", user.getId());
         return toResponse(user);
     }
 

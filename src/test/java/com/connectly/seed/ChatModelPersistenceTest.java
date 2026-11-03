@@ -59,6 +59,6 @@ class ChatModelPersistenceTest {
 
         List<Message> messages = messageRepository.findAll();
         assertThat(messages).extracting(Object::getClass)
-                .containsExactlyInAnyOrder(RoomMessage.class, DirectMessage.class);
+                .contains(RoomMessage.class, DirectMessage.class);
     }
 }

@@ -11,9 +11,9 @@ over the same services.
 ## Contents
 
 - [Quick start](#quick-start) · [Configuration](#configuration) · [Trying the API](#trying-the-api)
-- [Features](#features) · [Roles](#roles-and-permissions) · [Data model](#data-model) · [API reference](#api-reference)
+- [Features](#features) · [Roles](#roles-and-permissions) · [Architecture](#architecture) · [Data model](#data-model) · [API reference](#api-reference)
 - [GraphQL](#graphql) · [Location privacy](#location-privacy) · [Author badges](#author-badges) · [Security](#security)
-- [Third-party APIs](#third-party-apis-and-data) · [Project structure](#project-structure) · [Tests](#tests) · [Credits](#credits)
+- [Third-party APIs](#third-party-apis-and-data) · [Project structure](#project-structure) · [Tests](#tests) · [Limitations](#known-limitations-and-future-work) · [Credits](#credits)
 
 Design decisions and their reasons are in [docs/DESIGN.md](docs/DESIGN.md).
 
@@ -108,7 +108,7 @@ Profile images work out of the box with `local` storage, so nobody needs an exte
 **Safety**
 - Reports on room and private messages; moderators work a report queue, mute for a set time, ban, and delete messages;
   admins change roles and manage interest categories.
-- Rate limiting, login lockout, CORS, security headers (see [Security](#security)).
+- Rate limiting, login lockout, input hygiene, audit log, CORS, security headers (see [Security](#security)).
 
 **Insight**
 - Statistics: most active rooms and users, daily activity per room, community per country, personal statistics, a
@@ -129,23 +129,54 @@ You can only mute or ban someone who ranks below you: moderators handle users, a
 nobody sanctions an admin or themselves. Roles and bans are read from the database on every request, so a change applies
 at once.
 
+## Architecture
+
+```mermaid
+flowchart LR
+    C[Browser or Postman] --> G[Request guard<br/>URL and size checks]
+    G --> S[Spring Security<br/>CORS, JWT, rate limits]
+    S --> R[REST controllers]
+    S --> Q[GraphQL resolvers]
+    R --> V[Services<br/>rules and transactions]
+    Q --> V
+    V --> D[Repositories<br/>JPA and SQL]
+    D --> P[(PostgreSQL)]
+    V --> X[Nominatim, apicountries.com,<br/>Cloudinary]
+```
+
+Controllers and resolvers only translate HTTP/GraphQL; every rule lives in a service, so REST and GraphQL behave identically.
+
 ## Data model
 
 19 tables. Two inheritance hierarchies use JPA's `JOINED` strategy: a base table holds the shared columns and each
-subtype has its own table.
+subtype has its own table (`chat_rooms` with four subtypes, `messages` with two).
 
-```
-users ──1:1── user_locations ──n:1── countries ──1:n── regions
-  │                                        │                │
-  │                           country_chat_rooms     region_chat_rooms        ┐
-  │                                        │                │                 │ subtypes of
-  │                                        └─── chat_rooms ──┘                 │ chat_rooms
-  │                          global_chat_rooms · interest_chat_rooms ──n:1── categories
-  │
-  ├── messages ── room_messages (in a chat room)   ┐ subtypes of messages
-  │            └─ direct_messages (in a conversation) ┘
-  ├── conversations (a pair of users)
-  ├── reactions · message_reports · mutes · bans · friendships
+```mermaid
+erDiagram
+    USERS ||--o| USER_LOCATIONS : has
+    USER_LOCATIONS }o--o| COUNTRIES : "lives in"
+    USER_LOCATIONS }o--o| REGIONS : "lives in"
+    COUNTRIES ||--o{ REGIONS : contains
+    CHAT_ROOMS ||--o| GLOBAL_CHAT_ROOMS : "is a"
+    CHAT_ROOMS ||--o| COUNTRY_CHAT_ROOMS : "is a"
+    CHAT_ROOMS ||--o| REGION_CHAT_ROOMS : "is a"
+    CHAT_ROOMS ||--o| INTEREST_CHAT_ROOMS : "is a"
+    COUNTRY_CHAT_ROOMS ||--|| COUNTRIES : "one room per"
+    REGION_CHAT_ROOMS ||--|| REGIONS : "one room per"
+    INTEREST_CHAT_ROOMS }o--|| CATEGORIES : about
+    MESSAGES ||--o| ROOM_MESSAGES : "is a"
+    MESSAGES ||--o| DIRECT_MESSAGES : "is a"
+    ROOM_MESSAGES }o--|| CHAT_ROOMS : "written in"
+    DIRECT_MESSAGES }o--|| CONVERSATIONS : "written in"
+    USERS ||--o{ MESSAGES : sends
+    CONVERSATIONS }o--|| USERS : "between two"
+    MESSAGES ||--o{ REACTIONS : receives
+    MESSAGES ||--o{ MESSAGE_REPORTS : "is reported in"
+    USERS ||--o{ REACTIONS : gives
+    USERS ||--o{ MESSAGE_REPORTS : files
+    USERS ||--o{ MUTES : "can be under"
+    USERS ||--o{ BANS : "can be under"
+    USERS ||--o{ FRIENDSHIPS : "takes part in"
 ```
 
 Every country and every region has exactly one chat room; every interest category has one global chat room.
@@ -223,15 +254,24 @@ so an author who later goes anonymous is hidden in old messages too.
 
 ## Security
 
+**Who can do what**
 - **Passwords** are hashed with BCrypt; registration limits them to 8-72 characters with a letter and a digit.
 - **JWT** (HS512) with an expiry; a ban or demotion applies at once because the user is reloaded on every request.
 - **Authorization** by URL (`/api/moderation/**`, `/api/admin/**`) and again inside the services (rank rules, ownership checks). Private conversations answer "not found" to outsiders, moderators included.
-- **Input validation** on every body and parameter, one error format, no stack traces or SQL in responses.
 - **Rate limiting:** login and registration per address, chat, reactions, reports, uploads and location per user; over the limit you get `429` with a `Retry-After` header. Five wrong passwords for one email lock that account's logins for up to 15 minutes. Counters are kept in memory, so several servers would need a shared store.
-- **CORS** only for the origins in `CORS_ALLOWED_ORIGINS`, without credentials (the token travels in the `Authorization` header).
-- **Security headers** on every response: `Content-Security-Policy: default-src 'none'`, `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`, `Cache-Control: no-store`, and HSTS over HTTPS. Swagger UI and GraphiQL are exempt from the strict content policy only.
-- **Uploads** are checked by their real bytes (JPEG, PNG, GIF, WebP), limited to 5 MB and stored under server-generated names; SVG is refused.
-- **Secrets** live in `.env` (never committed) or real environment variables; `.env.example` has placeholders only. The Docker image runs as a normal user, not as root.
+
+**Hostile input** (verified by sending 359 malformed and malicious requests: no 5xx, no leaked internals)
+- **Validation** on every body and parameter, with one error format. Free text (messages, names, reasons) must be *plain text*: control characters such as NUL, invisible text-direction overrides and line separators are rejected with `400`. HTML is stored as typed and escaped where it is displayed.
+- **Request guard**, before authentication: a broken URL escape (`%`, `%zz`, `%00`) is a `400`; JSON bodies over 1 MB are a `413` and bodies without a declared length a `411`. Uploads keep their own 5 MB limit and are checked by their real bytes (JPEG, PNG, GIF, WebP; SVG refused), stored under server-generated names.
+- **GraphQL limits:** at most 10 levels deep and 300 fields per query, so neither a deeply nested nor a very wide query can be used to overload the server.
+
+**What the client never sees** (exception shielding)
+- Errors are always the same short JSON. No stack traces, SQL, constraint names, file paths or exception class names, including for errors produced by Tomcat itself (they are rewritten, so the server version is not disclosed either).
+
+**Logs and secrets**
+- An **audit log** (`AUDIT ...` lines) records logins, failed logins, lockouts, rate-limit hits, rejected requests, sanctions, role changes and report handling. Passwords, tokens and message texts are never logged, and values from clients are stripped of line breaks so they cannot forge log lines.
+- Secrets live in `.env` (never committed) or real environment variables. The placeholders in `.env.example` let the project start, and the app warns at startup (naming the setting, never the value) when one is still in use.
+- **CORS** only for the origins in `CORS_ALLOWED_ORIGINS`, without credentials. **Security headers** on every response: `Content-Security-Policy: default-src 'none'`, `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`, `Cache-Control: no-store`, and HSTS over HTTPS (Swagger UI and GraphiQL are exempt from the strict content policy only). The Docker image runs as a normal user.
 
 ## Third-party APIs and data
 
@@ -267,9 +307,20 @@ postman/                       Postman collection  docs/DESIGN.md              d
 ./mvnw test
 ```
 
-170 tests: unit tests for the pure logic (badge rules, geo maths, rate limiter, image validation), and integration tests
+205 tests: unit tests for the pure logic (badge rules, geo maths, rate limiter, image validation, text validation, exception shielding), and integration tests
 that run the whole stack against PostgreSQL and roll back afterwards, so they need the database from `.env` to be
 reachable. The Postman collection has 124 assertions of its own and can be run with Newman (see above).
+
+## Known limitations and future work
+
+- **Rate-limit counters are in memory:** one server only, reset on restart. Several servers would need a shared store such as Redis.
+- **The schema is managed by Hibernate** (`ddl-auto=update`), as in the course. A real deployment should use migrations (Flyway).
+- **Access tokens only** (60 minutes), no refresh tokens or revocation list; bans still work at once because the user is checked on every request.
+- **No live updates:** chats are read by polling; WebSocket support and GraphQL subscriptions are not implemented.
+- **Not implemented:** e-mail verification and password reset (they need a mail service), unread counters, blocking users, account deletion.
+- **Cloudinary** storage is written against the official SDK but was only exercised through its interface, not against a real account; local storage is what is tested.
+- **GraphQL N+1:** asking for the messages of many rooms in one query runs one database query per room; the size and depth limits bound it.
+- **Tests need a reachable PostgreSQL** (the one in `.env`); Testcontainers would remove that requirement.
 
 ## Credits
 

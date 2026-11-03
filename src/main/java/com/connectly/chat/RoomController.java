@@ -1,5 +1,6 @@
 package com.connectly.chat;
 
+import com.connectly.common.PlainText;
 import com.connectly.common.NotFoundException;
 import com.connectly.common.PageResponse;
 import jakarta.validation.constraints.Max;
@@ -23,7 +24,7 @@ public class RoomController {
     @GetMapping
     public PageResponse<RoomResponse> list(
             @RequestParam(required = false) RoomType type,
-            @RequestParam(required = false) @Size(max = 50) String q,
+            @RequestParam(required = false) @Size(max = 50) @PlainText String q,
             @RequestParam(required = false) @Pattern(regexp = "^[A-Za-z]{2}$", message = "must be a 2-letter country code") String countryCode,
             @RequestParam(defaultValue = "NAME") RoomSort sort,
             @RequestParam(defaultValue = "0") @Min(0) int page,

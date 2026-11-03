@@ -1,5 +1,6 @@
 package com.connectly.moderation;
 
+import com.connectly.common.AuditLog;
 import com.connectly.common.ConflictException;
 import com.connectly.common.NotFoundException;
 import com.connectly.common.PageResponse;
@@ -32,6 +33,7 @@ public class SanctionService {
         User moderator = userRepository.getReferenceById(actor.id());
         Mute mute = muteRepository.save(new Mute(target, moderator, clean(reason),
                 Instant.now().plus(Duration.ofMinutes(durationMinutes))));
+        AuditLog.info("MUTE", "actor", actor.id(), "target", targetId, "minutes", durationMinutes);
         return MuteResponse.from(mute);
     }
 
@@ -44,6 +46,7 @@ public class SanctionService {
             throw new NotFoundException("This user is not muted");
         }
         active.forEach(Mute::expireNow);
+        AuditLog.info("MUTE_LIFTED", "actor", actor.id(), "target", targetId);
     }
 
     @Transactional(readOnly = true)
@@ -63,7 +66,9 @@ public class SanctionService {
             throw new ConflictException("This user is already banned");
         }
         User moderator = userRepository.getReferenceById(actor.id());
-        return BanResponse.from(banRepository.save(new Ban(target, moderator, clean(reason))));
+        BanResponse response = BanResponse.from(banRepository.save(new Ban(target, moderator, clean(reason))));
+        AuditLog.info("BAN", "actor", actor.id(), "target", targetId);
+        return response;
     }
 
     @Transactional
@@ -75,6 +80,7 @@ public class SanctionService {
         }
         Instant now = Instant.now();
         active.forEach(ban -> ban.setLiftedAt(now));
+        AuditLog.info("BAN_LIFTED", "actor", actor.id(), "target", targetId);
     }
 
     @Transactional(readOnly = true)

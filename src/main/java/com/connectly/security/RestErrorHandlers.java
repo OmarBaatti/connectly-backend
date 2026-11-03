@@ -46,7 +46,7 @@ public class RestErrorHandlers implements AuthenticationEntryPoint, AccessDenied
                 "Too many requests. Try again in " + retryAfterSeconds + " seconds.");
     }
 
-    private void write(HttpServletResponse response, HttpServletRequest request, HttpStatus status, String message)
+    public void write(HttpServletResponse response, HttpServletRequest request, HttpStatus status, String message)
             throws IOException {
         response.setStatus(status.value());
         response.setContentType(MediaType.APPLICATION_JSON_VALUE);

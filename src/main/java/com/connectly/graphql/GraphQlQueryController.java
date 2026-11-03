@@ -1,5 +1,6 @@
 package com.connectly.graphql;
 
+import com.connectly.common.PlainTextValidator;
 import com.connectly.chat.CategoryResponse;
 import com.connectly.chat.CategoryService;
 import com.connectly.chat.RoomQueryRepository;
@@ -64,8 +65,8 @@ public class GraphQlQueryController {
                                             @Argument RoomSort sort, @Argument int page, @Argument int size) {
         range("page", page, 0, Integer.MAX_VALUE);
         range("size", size, 1, 100);
-        if (text != null && text.length() > 50) {
-            throw new BadRequestException("text must be at most 50 characters");
+        if (text != null && (text.length() > 50 || !PlainTextValidator.isPlain(text, false))) {
+            throw new BadRequestException("text must be at most 50 plain characters");
         }
         if (countryCode != null && !countryCode.matches("^[A-Za-z]{2}$")) {
             throw new BadRequestException("countryCode must be a 2-letter country code");
@@ -102,7 +103,7 @@ public class GraphQlQueryController {
     public List<Object> search(@Argument String text, @Argument int limit) {
         range("limit", limit, 1, 20);
         String query = text.trim();
-        if (query.isEmpty() || query.length() > 50) {
+        if (query.isEmpty() || query.length() > 50 || !PlainTextValidator.isPlain(query, false)) {
             throw new BadRequestException("text must be 1-50 characters");
         }
         List<Object> hits = new ArrayList<>();

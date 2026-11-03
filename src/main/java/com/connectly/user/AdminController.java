@@ -1,5 +1,6 @@
 package com.connectly.user;
 
+import com.connectly.common.PlainText;
 import com.connectly.chat.CategoryResponse;
 import com.connectly.chat.CategoryService;
 import com.connectly.security.AuthenticatedUser;
@@ -22,8 +23,8 @@ public class AdminController {
     }
 
     public record CategoryRequest(
-            @NotBlank @Size(min = 2, max = 50) String name,
-            @Size(max = 255) String description) {
+            @NotBlank @Size(min = 2, max = 50) @PlainText String name,
+            @Size(max = 255) @PlainText String description) {
     }
 
     private final RoleService roleService;

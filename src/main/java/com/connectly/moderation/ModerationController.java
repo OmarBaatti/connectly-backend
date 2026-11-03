@@ -1,5 +1,6 @@
 package com.connectly.moderation;
 
+import com.connectly.common.PlainText;
 import com.connectly.common.PageResponse;
 import com.connectly.security.AuthenticatedUser;
 import com.connectly.user.Role;
@@ -23,10 +24,10 @@ public class ModerationController {
 
     public record MuteRequest(
             @NotNull @Min(1) @Max(MAX_MUTE_MINUTES) Integer durationMinutes,
-            @Size(max = 500) String reason) {
+            @Size(max = 500) @PlainText String reason) {
     }
 
-    public record BanRequest(@Size(max = 500) String reason) {
+    public record BanRequest(@Size(max = 500) @PlainText String reason) {
     }
 
     public record ResolveRequest(Boolean deleteMessage) {
@@ -40,7 +41,7 @@ public class ModerationController {
 
     @GetMapping("/users")
     public PageResponse<ModUserView> users(
-            @RequestParam(required = false) @Size(max = 50) String q,
+            @RequestParam(required = false) @Size(max = 50) @PlainText String q,
             @RequestParam(required = false) Role role,
             @RequestParam(required = false) Boolean banned,
             @RequestParam(required = false) Boolean reported,

@@ -1,5 +1,6 @@
 package com.connectly.moderation;
 
+import com.connectly.common.AuditLog;
 import com.connectly.chat.DirectMessage;
 import com.connectly.chat.Message;
 import com.connectly.chat.RoomMessage;
@@ -59,6 +60,7 @@ public class ReportModerationService {
         MessageReport report = findOpen(reportId);
         User handler = userRepository.getReferenceById(actor.id());
         close(report, ReportStatus.RESOLVED, handler);
+        AuditLog.info("REPORT_RESOLVED", "actor", actor.id(), "report", reportId, "deletedMessage", deleteMessage);
         if (deleteMessage) {
             report.getMessage().setDeleted(true);
             reportRepository.findByMessageIdAndStatus(report.getMessage().getId(), ReportStatus.OPEN)
@@ -72,6 +74,7 @@ public class ReportModerationService {
     public ReportDetailResponse dismiss(AuthenticatedUser actor, Long reportId) {
         MessageReport report = findOpen(reportId);
         close(report, ReportStatus.DISMISSED, userRepository.getReferenceById(actor.id()));
+        AuditLog.info("REPORT_DISMISSED", "actor", actor.id(), "report", reportId);
         return toDetail(report, countsFor(List.of(report)));
     }
 

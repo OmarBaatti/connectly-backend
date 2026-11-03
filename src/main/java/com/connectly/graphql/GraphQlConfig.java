@@ -1,6 +1,7 @@
 package com.connectly.graphql;
 
 import com.connectly.chat.RoomResponse;
+import graphql.analysis.MaxQueryComplexityInstrumentation;
 import graphql.analysis.MaxQueryDepthInstrumentation;
 import graphql.schema.GraphQLObjectType;
 import graphql.TypeResolutionEnvironment;
@@ -15,6 +16,9 @@ public class GraphQlConfig {
     /** A query nested deeper than this is refused before it runs. */
     static final int MAX_QUERY_DEPTH = 10;
 
+    /** Total fields a query may select; a normal screen needs well under a hundred. */
+    static final int MAX_QUERY_COMPLEXITY = 300;
+
     @Bean
     RuntimeWiringConfigurer connectlyWiring() {
         return wiring -> wiring
@@ -27,6 +31,12 @@ public class GraphQlConfig {
                     }
                     return resolveRoom(env);
                 }));
+    }
+
+    /** Counts every selected field, so a query that repeats one field under thousands of aliases is refused too. */
+    @Bean
+    MaxQueryComplexityInstrumentation maxQueryComplexity() {
+        return new MaxQueryComplexityInstrumentation(MAX_QUERY_COMPLEXITY);
     }
 
     @Bean
