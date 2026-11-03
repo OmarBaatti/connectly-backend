@@ -313,7 +313,7 @@ postman/                       Postman collection  docs/DESIGN.md              d
 
 216 tests: unit tests for the pure logic (badge rules, geo maths, rate limiter, image validation, text validation, exception shielding), and integration tests
 that run the whole stack against PostgreSQL and roll back afterwards, so they need the database from `.env` to be
-reachable. The Postman collection has 124 assertions of its own and can be run with Newman (see above).
+reachable. The Postman collection has 131 assertions of its own and can be run with Newman (see above).
 
 ## Known limitations and future work
 
