@@ -1,5 +1,7 @@
 package com.connectly.social;
 
+import com.connectly.live.LiveEvents;
+import org.springframework.context.ApplicationEventPublisher;
 import com.connectly.common.BadRequestException;
 import com.connectly.common.ConflictException;
 import com.connectly.common.NotFoundException;
@@ -22,6 +24,7 @@ public class FriendService {
 
     private final FriendshipRepository friendshipRepository;
     private final UserRepository userRepository;
+    private final ApplicationEventPublisher events;
 
     /**
      * Asks someone to be friends. If they had already asked the caller, both want it, so the
@@ -32,6 +35,7 @@ public class FriendService {
         if (userId.equals(targetId)) {
             throw new BadRequestException("You cannot send a friend request to yourself");
         }
+        events.publishEvent(LiveEvents.UsersNotified.of(userId, targetId));
         User me = userRepository.findById(userId).orElseThrow(() -> new NotFoundException("User not found"));
         User target = userRepository.findById(targetId).orElseThrow(() -> new NotFoundException("User not found"));
 
@@ -57,6 +61,7 @@ public class FriendService {
                 .filter(f -> f.getAddressee().getId().equals(userId))
                 .orElseThrow(() -> new NotFoundException("Friend request not found"));
         accept(friendship);
+        events.publishEvent(LiveEvents.UsersNotified.of(friendship.getRequester().getId(), friendship.getAddressee().getId()));
         return toResponse(friendship, userId);
     }
 
@@ -67,6 +72,7 @@ public class FriendService {
                 .filter(f -> f.getStatus() == FriendshipStatus.PENDING)
                 .filter(f -> f.getRequester().getId().equals(userId) || f.getAddressee().getId().equals(userId))
                 .orElseThrow(() -> new NotFoundException("Friend request not found"));
+        events.publishEvent(LiveEvents.UsersNotified.of(friendship.getRequester().getId(), friendship.getAddressee().getId()));
         friendshipRepository.delete(friendship);
     }
 
@@ -75,6 +81,7 @@ public class FriendService {
         Friendship friendship = friendshipRepository.findBetween(userId, otherId)
                 .filter(f -> f.getStatus() == FriendshipStatus.ACCEPTED)
                 .orElseThrow(() -> new NotFoundException("You are not friends with this user"));
+        events.publishEvent(LiveEvents.UsersNotified.of(userId, otherId));
         friendshipRepository.delete(friendship);
     }
 

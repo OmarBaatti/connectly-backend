@@ -201,6 +201,7 @@ The complete, always up-to-date reference is Swagger UI. Summary (all paths need
 | Reports | `POST` on `.../messages/{messageId}/reports` (rooms and conversations), `GET /api/reports/mine` |
 | Friends | `POST`/`GET /api/friends/requests`, `POST .../{id}/accept`, `DELETE .../{id}`, `GET /api/friends`, `DELETE /api/friends/{userId}` |
 | Private messages | `POST`/`GET /api/conversations` (each row has `unreadCount`), `POST .../{id}/read`, `GET`/`POST .../{id}/messages`, `PATCH`/`DELETE .../{id}/messages/{messageId}` |
+| Live updates | WebSocket at `/ws` (not in Swagger or Postman): first message `{"type":"auth","token":"<jwt>"}`, then `{"type":"watch","roomId":n}` and `{"type":"ping"}`; the server answers `ready`/`pong` and pushes notices `room`, `conversation` and `notifications` (no content: the browser then asks the REST endpoints) |
 | Notifications | `GET /api/notifications/summary`: unread messages and conversations, friend requests waiting, active mute |
 | Statistics | `GET /api/stats/rooms/top`, `/rooms/{id}/activity`, `/users/top`, `/countries`, `/me` |
 | Moderation (moderator, admin) | `/api/moderation/users`, `.../users/{id}/mutes`, `.../users/{id}/ban`, `/mutes`, `/bans`, `/reports` (+ `resolve`, `dismiss`), `/stats` |
@@ -315,7 +316,7 @@ postman/                       Postman collection  docs/DESIGN.md              d
 ./mvnw test
 ```
 
-277 tests: unit tests for the pure logic (badge rules, geo maths, rate limiter, image validation, text validation, exception shielding), and integration tests
+290 tests: unit tests for the pure logic (badge rules, geo maths, rate limiter, image validation, text validation, exception shielding), and integration tests
 that run the whole stack against PostgreSQL and roll back afterwards, so they need the database from `.env` to be
 reachable. The Postman collection has 177 assertions of its own and can be run with Newman (see above).
 

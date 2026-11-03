@@ -1,5 +1,7 @@
 package com.connectly.chat;
 
+import com.connectly.live.LiveEvents;
+import org.springframework.context.ApplicationEventPublisher;
 import com.connectly.common.BadRequestException;
 import com.connectly.common.CursorPage;
 import com.connectly.common.ForbiddenException;
@@ -37,6 +39,7 @@ public class DirectMessageService {
     private final UserRepository userRepository;
     private final MuteGuard muteGuard;
     private final ReactionService reactionService;
+    private final ApplicationEventPublisher events;
 
     /** Finds the conversation with another user, creating it on first use. */
     @Transactional
@@ -69,6 +72,7 @@ public class DirectMessageService {
         muteGuard.ensureNotMuted(userId);
         User sender = userRepository.getReferenceById(userId);
         DirectMessage message = messageRepository.save(new DirectMessage(sender, requireText(content), conversation));
+        events.publishEvent(new LiveEvents.ConversationChanged(conversationId));
         return toResponse(message, Map.of(), sender);
     }
 
@@ -76,6 +80,7 @@ public class DirectMessageService {
     @Transactional
     public void markRead(Long userId, Long conversationId) {
         conversationAccess.require(userId, conversationId).markRead(userId, Instant.now());
+        events.publishEvent(LiveEvents.UsersNotified.of(userId));
     }
 
     /** Newest first; same cursor rules as room messages. */
@@ -105,6 +110,7 @@ public class DirectMessageService {
         muteGuard.ensureNotMuted(userId);
         message.setContent(requireText(content));
         message.setEditedAt(Instant.now());
+        events.publishEvent(new LiveEvents.ConversationChanged(conversationId));
         return toResponse(message, reactionService.summaries(List.of(messageId), userId), message.getSender());
     }
 
@@ -117,6 +123,7 @@ public class DirectMessageService {
             throw new ForbiddenException("You can only delete your own messages");
         }
         message.setDeleted(true);
+        events.publishEvent(new LiveEvents.ConversationChanged(conversationId));
     }
 
     private DirectMessage find(Long conversationId, Long messageId) {

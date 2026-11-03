@@ -62,7 +62,8 @@ public class SecurityConfig {
                         .accessDeniedHandler(errorHandlers))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/actuator/health", "/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/files/**", "/graphiql", "/graphiql/**").permitAll()
+                        .requestMatchers("/ws").permitAll()
+                .requestMatchers(HttpMethod.GET, "/files/**", "/graphiql", "/graphiql/**").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/auth/register", "/api/auth/login",
                                 "/api/auth/refresh", "/api/auth/logout").permitAll()
                         .requestMatchers("/api/admin/**").hasRole(Role.ADMIN.name())

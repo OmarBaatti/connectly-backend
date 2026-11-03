@@ -1,5 +1,7 @@
 package com.connectly.chat;
 
+import com.connectly.live.LiveEvents;
+import org.springframework.context.ApplicationEventPublisher;
 import com.connectly.common.BadRequestException;
 import com.connectly.common.CursorPage;
 import com.connectly.common.ForbiddenException;
@@ -33,6 +35,7 @@ public class MessageService {
     private final UserLocationRepository locationRepository;
     private final MuteGuard muteGuard;
     private final ReactionService reactionService;
+    private final ApplicationEventPublisher events;
 
     @Transactional
     public MessageResponse post(Long userId, Long roomId, String content) {
@@ -40,6 +43,7 @@ public class MessageService {
         User user = userRepository.findById(userId).orElseThrow(() -> new NotFoundException("User not found"));
         muteGuard.ensureNotMuted(userId);
         RoomMessage message = messageRepository.save(new RoomMessage(user, requireText(content), room));
+        events.publishEvent(new LiveEvents.RoomChanged(roomId));
         return toResponse(message, RoomContext.of(room), authorContexts(Set.of(userId)), Map.of());
     }
 
@@ -74,6 +78,7 @@ public class MessageService {
         muteGuard.ensureNotMuted(userId);
         message.setContent(requireText(content));
         message.setEditedAt(Instant.now());
+        events.publishEvent(new LiveEvents.RoomChanged(roomId));
         return toResponse(message, RoomContext.of(room), authorContexts(Set.of(userId)),
                 reactionService.summaries(List.of(messageId), userId));
     }
@@ -89,6 +94,7 @@ public class MessageService {
             throw new ForbiddenException("You can only delete your own messages");
         }
         message.setDeleted(true);
+        events.publishEvent(new LiveEvents.RoomChanged(roomId));
     }
 
     private ChatRoom findRoom(Long roomId) {

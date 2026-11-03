@@ -1,5 +1,7 @@
 package com.connectly.chat;
 
+import com.connectly.live.LiveEvents;
+import org.springframework.context.ApplicationEventPublisher;
 import com.connectly.common.BadRequestException;
 import com.connectly.common.NotFoundException;
 import com.connectly.moderation.MuteGuard;
@@ -42,6 +44,7 @@ public class ReactionService {
     private final ConversationAccess conversationAccess;
     private final UserRepository userRepository;
     private final MuteGuard muteGuard;
+    private final ApplicationEventPublisher events;
 
     public List<String> allowed() {
         return ALLOWED;
@@ -97,12 +100,23 @@ public class ReactionService {
         if (!reactionRepository.existsByMessageIdAndUserIdAndEmoji(message.getId(), userId, canonical)) {
             reactionRepository.save(new Reaction(message, userRepository.getReferenceById(userId), canonical));
         }
+        announce(message);
         return summaries(java.util.Set.of(message.getId()), userId).getOrDefault(message.getId(), List.of());
     }
 
     private List<ReactionCount> remove(Long userId, Message message, String emoji) {
         reactionRepository.removeReaction(message.getId(), userId, canonical(emoji));
+        announce(message);
         return summaries(java.util.Set.of(message.getId()), userId).getOrDefault(message.getId(), List.of());
+    }
+
+    /** Tells whoever is looking at the room or conversation that a reaction changed. */
+    private void announce(Message message) {
+        if (message instanceof RoomMessage roomMessage) {
+            events.publishEvent(new LiveEvents.RoomChanged(roomMessage.getRoom().getId()));
+        } else if (message instanceof DirectMessage directMessage) {
+            events.publishEvent(new LiveEvents.ConversationChanged(directMessage.getConversation().getId()));
+        }
     }
 
     private String canonical(String emoji) {
