@@ -56,8 +56,8 @@ public class GraphQlQueryController {
     }
 
     @QueryMapping
-    public PublicUserResponse user(@Argument Long id) {
-        return userService.getPublicProfile(id);
+    public PublicUserResponse user(@AuthenticationPrincipal AuthenticatedUser principal, @Argument Long id) {
+        return userService.getPublicProfile(principal.id(), id);
     }
 
     @QueryMapping

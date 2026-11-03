@@ -45,8 +45,19 @@ public class UserController {
         return userService.removeProfileImage(principal.id());
     }
 
+    @GetMapping("/me/privacy")
+    public PrivacyResponse privacy(@AuthenticationPrincipal AuthenticatedUser principal) {
+        return userService.getPrivacy(principal.id());
+    }
+
+    @PutMapping("/me/privacy")
+    public PrivacyResponse updatePrivacy(@AuthenticationPrincipal AuthenticatedUser principal,
+                                         @Valid @RequestBody UpdatePrivacyRequest request) {
+        return userService.updatePrivacy(principal.id(), request);
+    }
+
     @GetMapping("/{id}")
-    public PublicUserResponse profile(@PathVariable Long id) {
-        return userService.getPublicProfile(id);
+    public PublicUserResponse profile(@AuthenticationPrincipal AuthenticatedUser principal, @PathVariable Long id) {
+        return userService.getPublicProfile(principal.id(), id);
     }
 }

@@ -1,6 +1,7 @@
 package com.connectly.config;
 
 import com.connectly.moderation.BanRepository;
+import com.connectly.presence.PresenceService;
 import com.connectly.ratelimit.RateLimitFilter;
 import com.connectly.ratelimit.RateLimitProperties;
 import com.connectly.ratelimit.RateLimiter;
@@ -42,7 +43,8 @@ public class SecurityConfig {
     @Bean
     SecurityFilterChain securityFilterChain(HttpSecurity http, JwtService jwtService, UserRepository userRepository,
                                             BanRepository banRepository, RestErrorHandlers errorHandlers,
-                                            RateLimiter rateLimiter, RateLimitProperties rateLimitProperties)
+                                            RateLimiter rateLimiter, RateLimitProperties rateLimitProperties,
+                                            PresenceService presence)
             throws Exception {
         http
                 .csrf(AbstractHttpConfigurer::disable)
@@ -66,7 +68,7 @@ public class SecurityConfig {
                         .requestMatchers("/api/admin/**").hasRole(Role.ADMIN.name())
                         .requestMatchers("/api/moderation/**").hasAnyRole(Role.MODERATOR.name(), Role.ADMIN.name())
                         .anyRequest().authenticated())
-                .addFilterBefore(new JwtAuthenticationFilter(jwtService, userRepository, banRepository),
+                .addFilterBefore(new JwtAuthenticationFilter(jwtService, userRepository, banRepository, presence),
                         UsernamePasswordAuthenticationFilter.class)
                 .addFilterAfter(new RateLimitFilter(rateLimiter, rateLimitProperties, errorHandlers),
                         JwtAuthenticationFilter.class);

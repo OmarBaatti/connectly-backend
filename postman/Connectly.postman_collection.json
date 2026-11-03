@@ -2029,6 +2029,285 @@
       ]
     },
     {
+      "name": "People",
+      "description": "The searchable people list, and the two visibility settings that control how others see you in it.",
+      "item": [
+        {
+          "name": "List people",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('a page of people', () => { pm.expect(body.content).to.be.an('array'); pm.expect(body.page).to.equal(0); });",
+                  "pm.test('only public fields', () => body.content.forEach(p => {",
+                  "  pm.expect(p).to.have.property('username'); pm.expect(p.online).to.be.a('boolean');",
+                  "  pm.expect(['NONE','FRIENDS','REQUEST_SENT','REQUEST_RECEIVED']).to.include(p.relationship);",
+                  "  pm.expect(p).to.not.have.property('email'); pm.expect(p).to.not.have.property('lastName');",
+                  "}));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/people?size=5",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "people"
+              ],
+              "query": [
+                {
+                  "key": "size",
+                  "value": "5"
+                }
+              ]
+            },
+            "description": "People who chose to be listed, online ones first, 20 per page by default (max 50). Each row has only what a stranger may see: the place only for people who share their country, the point and distance only for people with a map pin, and `online` only for people who let others see it. The caller, banned users and people who hid themselves are left out. Filters: `q` (name or username), `scope` = ALL, NEARBY (needs your own location; `radiusKm` 1-500), ZONE (needs `countryCode`, optional `regionCode`), FRIENDS or ONLINE."
+          }
+        },
+        {
+          "name": "Share my location (needed for nearby)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.test('shown as a shifted pin', () => pm.expect(pm.response.json().mode).to.equal('SHIFTED'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"mode\": \"SHIFTED\",\n  \"latitude\": 41.9028,\n  \"longitude\": 12.4964\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/users/me/location",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "me",
+                "location"
+              ]
+            },
+            "description": "The Location folder ended by erasing the location, so this sets one again (Rome) for the next request. People nearby is measured from the caller's own position."
+          }
+        },
+        {
+          "name": "People nearby",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "const rows = pm.response.json().content;",
+                  "pm.test('sorted nearest first', () => { const d = rows.map(r => r.distanceKm); pm.expect(d).to.eql([...d].sort((a, b) => a - b)); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/people?scope=NEARBY&radiusKm=500",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "people"
+              ],
+              "query": [
+                {
+                  "key": "scope",
+                  "value": "NEARBY"
+                },
+                {
+                  "key": "radiusKm",
+                  "value": "500"
+                }
+              ]
+            },
+            "description": "People with a map pin within a radius of your own position, nearest first, with `distanceKm`. The distance is measured from your real position, which never leaves the server. Errors: 400 if you have not set a location."
+          }
+        },
+        {
+          "name": "People in a country",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.test('a page', () => pm.expect(pm.response.json().content).to.be.an('array'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/people?scope=ZONE&countryCode=IT",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "people"
+              ],
+              "query": [
+                {
+                  "key": "scope",
+                  "value": "ZONE"
+                },
+                {
+                  "key": "countryCode",
+                  "value": "IT"
+                }
+              ]
+            },
+            "description": "People who share that country. Add `regionCode` (the polygon code from GET /api/zones/countries/{code}/regions) for one region."
+          }
+        },
+        {
+          "name": "People with an invalid scope (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('400', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/people?scope=EVERYONE",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "people"
+              ],
+              "query": [
+                {
+                  "key": "scope",
+                  "value": "EVERYONE"
+                }
+              ]
+            },
+            "description": "An unknown scope is refused."
+          }
+        },
+        {
+          "name": "My visibility settings",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "const b = pm.response.json();",
+                  "pm.test('two booleans', () => { pm.expect(b.listed).to.be.a('boolean'); pm.expect(b.showOnline).to.be.a('boolean'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/users/me/privacy",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "me",
+                "privacy"
+              ]
+            },
+            "description": "Whether you appear in the people list (`listed`) and whether others can see when you are online (`showOnline`). Both default to true."
+          }
+        },
+        {
+          "name": "Change my visibility",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.test('the change is returned', () => pm.expect(pm.response.json().showOnline).to.equal(true));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"showOnline\": true\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/users/me/privacy",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "me",
+                "privacy"
+              ]
+            },
+            "description": "Partial update: send only what changes. Hiding yourself from the list does not hide your messages or profile."
+          }
+        }
+      ]
+    },
+    {
       "name": "Direct messages",
       "item": [
         {

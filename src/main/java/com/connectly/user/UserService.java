@@ -5,6 +5,10 @@ import com.connectly.common.BadRequestException;
 import com.connectly.common.ConflictException;
 import com.connectly.common.NotFoundException;
 import com.connectly.location.LocationService;
+import com.connectly.presence.PresenceService;
+import com.connectly.social.FriendshipRepository;
+import com.connectly.social.FriendshipStatus;
+import com.connectly.social.Relationship;
 import com.connectly.storage.ImageStorage;
 import com.connectly.storage.ImageValidator;
 import com.connectly.storage.ValidatedImage;
@@ -25,14 +29,17 @@ public class UserService {
     private final ImageStorage imageStorage;
     private final LocationService locationService;
     private final RefreshTokenService refreshTokens;
+    private final PresenceService presence;
+    private final FriendshipRepository friendshipRepository;
 
     @Transactional(readOnly = true)
     public UserResponse getMe(Long userId) {
         return UserResponse.from(find(userId));
     }
 
+    /** A profile as {@code viewerId} may see it: location trimmed to its privacy mode, online only if shared. */
     @Transactional(readOnly = true)
-    public PublicUserResponse getPublicProfile(Long userId) {
+    public PublicUserResponse getPublicProfile(Long viewerId, Long userId) {
         User user = find(userId);
         UserLocation location = locationRepository.findByUserId(userId).orElse(null);
         return new PublicUserResponse(
@@ -42,7 +49,38 @@ public class UserService {
                 user.getProfileImageUrl(),
                 user.getRole(),
                 user.getRegisteredAt(),
-                locationService.publicLocationOf(location));
+                locationService.publicLocationOf(location),
+                user.isShowOnline() && presence.isOnline(userId),
+                relationshipOf(viewerId, userId));
+    }
+
+    private Relationship relationshipOf(Long viewerId, Long otherId) {
+        if (viewerId.equals(otherId)) {
+            return Relationship.NONE;
+        }
+        return friendshipRepository.findBetween(viewerId, otherId).map(friendship -> {
+            if (friendship.getStatus() == FriendshipStatus.ACCEPTED) {
+                return Relationship.FRIENDS;
+            }
+            return friendship.getRequester().getId().equals(viewerId) ? Relationship.REQUEST_SENT : Relationship.REQUEST_RECEIVED;
+        }).orElse(Relationship.NONE);
+    }
+
+    @Transactional(readOnly = true)
+    public PrivacyResponse getPrivacy(Long userId) {
+        return PrivacyResponse.from(find(userId));
+    }
+
+    @Transactional
+    public PrivacyResponse updatePrivacy(Long userId, UpdatePrivacyRequest request) {
+        User user = find(userId);
+        if (request.listed() != null) {
+            user.setListed(request.listed());
+        }
+        if (request.showOnline() != null) {
+            user.setShowOnline(request.showOnline());
+        }
+        return PrivacyResponse.from(user);
     }
 
     @Transactional

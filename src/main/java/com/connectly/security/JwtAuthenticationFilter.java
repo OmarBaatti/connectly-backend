@@ -1,6 +1,7 @@
 package com.connectly.security;
 
 import com.connectly.moderation.BanRepository;
+import com.connectly.presence.PresenceService;
 import com.connectly.user.User;
 import com.connectly.user.UserRepository;
 import jakarta.servlet.FilterChain;
@@ -30,11 +31,14 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     private final JwtService jwtService;
     private final UserRepository userRepository;
     private final BanRepository banRepository;
+    private final PresenceService presence;
 
-    public JwtAuthenticationFilter(JwtService jwtService, UserRepository userRepository, BanRepository banRepository) {
+    public JwtAuthenticationFilter(JwtService jwtService, UserRepository userRepository, BanRepository banRepository,
+                                   PresenceService presence) {
         this.jwtService = jwtService;
         this.userRepository = userRepository;
         this.banRepository = banRepository;
+        this.presence = presence;
     }
 
     @Override
@@ -51,6 +55,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     }
 
     private void authenticate(User user) {
+        presence.touch(user.getId());
         AuthenticatedUser principal = new AuthenticatedUser(user.getId(), user.getEmail(), user.getRole());
         var authority = new SimpleGrantedAuthority("ROLE_" + user.getRole().name());
         SecurityContextHolder.getContext().setAuthentication(

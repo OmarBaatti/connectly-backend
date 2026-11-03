@@ -1,6 +1,7 @@
 package com.connectly.user;
 
 import com.connectly.location.PublicLocation;
+import com.connectly.social.Relationship;
 
 import java.time.Instant;
 
@@ -15,5 +16,9 @@ public record PublicUserResponse(
         String profileImageUrl,
         Role role,
         Instant registeredAt,
-        PublicLocation location) {
+        PublicLocation location,
+        /** Whether they are online right now; false when they hide it. */
+        boolean online,
+        /** How the viewer is connected to them. */
+        Relationship relationship) {
 }

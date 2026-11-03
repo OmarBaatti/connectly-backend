@@ -81,7 +81,7 @@ Profile images work out of the box with `local` storage, so nobody needs an exte
 1. **Swagger UI**, <http://localhost:8080/swagger-ui.html>: log in with `POST /api/auth/login`, press *Authorize* and
    paste the token.
 2. **Postman**: import [postman/Connectly.postman_collection.json](postman/Connectly.postman_collection.json).
-   It contains every feature (100 requests with example payloads and tests) and is meant to be played from top to
+   It contains every feature (107 requests with example payloads and tests) and is meant to be played from top to
    bottom with *Run collection*. It uses three people: the main user, a second user, and the admin. Each request already
    carries the right token. The defaults of `adminEmail` and `adminPassword` match `.env.example`; if you changed
    `ADMIN_EMAIL`/`ADMIN_PASSWORD`, change those two collection variables too. Names are generated per run, so it can be
@@ -191,7 +191,8 @@ The complete, always up-to-date reference is Swagger UI. Summary (all paths need
 | Area | Endpoints |
 |---|---|
 | Auth (public) | `POST /api/auth/register`, `POST /api/auth/login`, `POST /api/auth/refresh`, `POST /api/auth/logout`; `GET /api/auth/me` |
-| Profile | `GET`/`PATCH /api/users/me`, `PUT /api/users/me/password`, `POST`/`DELETE /api/users/me/profile-image`, `GET /api/users/{id}` |
+| Profile | `GET`/`PATCH /api/users/me`, `PUT /api/users/me/password`, `POST`/`DELETE /api/users/me/profile-image`, `GET /api/users/{id}` (with online status and your relationship to them), `GET`/`PUT /api/users/me/privacy` (appear in the list, show online status) |
+| People | `GET /api/people` (search and scopes ALL, NEARBY, ZONE, FRIENDS, ONLINE) |
 | Location | `GET`/`PUT`/`DELETE /api/users/me/location`, `GET /api/users/nearby`, `GET /api/map/pins` (people in a map area, grouped by zoom) |
 | Rooms | `GET /api/rooms` (filters `type`, `q`, `countryCode`, `sort`), `GET /api/rooms/{id}`, `GET /api/categories` |
 | Map zones | `GET /api/zones` (global room and every country with its room), `GET /api/zones/countries/{code}/regions` (regions that have a map polygon, with their rooms) |
@@ -313,9 +314,9 @@ postman/                       Postman collection  docs/DESIGN.md              d
 ./mvnw test
 ```
 
-234 tests: unit tests for the pure logic (badge rules, geo maths, rate limiter, image validation, text validation, exception shielding), and integration tests
+256 tests: unit tests for the pure logic (badge rules, geo maths, rate limiter, image validation, text validation, exception shielding), and integration tests
 that run the whole stack against PostgreSQL and roll back afterwards, so they need the database from `.env` to be
-reachable. The Postman collection has 146 assertions of its own and can be run with Newman (see above).
+reachable. The Postman collection has 160 assertions of its own and can be run with Newman (see above).
 
 ## Known limitations and future work
 

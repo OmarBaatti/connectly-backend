@@ -36,6 +36,14 @@ public class User {
 
     private String profileImageUrl;
 
+    /** Whether this user appears in the people list. Their messages and profile page are unaffected. */
+    @Column(nullable = false, columnDefinition = "boolean default true")
+    private boolean listed = true;
+
+    /** Whether others can see when this user is online. */
+    @Column(nullable = false, columnDefinition = "boolean default true")
+    private boolean showOnline = true;
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
     private Role role = Role.USER;
