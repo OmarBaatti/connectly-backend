@@ -954,6 +954,117 @@
               }
             }
           ]
+        },
+        {
+          "name": "Map pins in an area",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "const pins = pm.response.json();",
+                  "pm.test('a list of pins', () => pm.expect(pins).to.be.an('array'));",
+                  "pm.test('each pin has a position and a count, and a user only when it is one person', () => pins.forEach(p => {",
+                  "  pm.expect(p.latitude).to.be.a('number'); pm.expect(p.longitude).to.be.a('number'); pm.expect(p.count).to.be.at.least(1);",
+                  "  if (p.count === 1) pm.expect(p.user.username).to.be.a('string'); else pm.expect(p.user == null).to.equal(true);",
+                  "}));",
+                  "pm.test('no private data', () => pm.expect(pm.response.text()).to.not.include('realLatitude'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/map/pins?west=-30&south=30&east=50&north=60&zoom=5",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "map",
+                "pins"
+              ],
+              "query": [
+                {
+                  "key": "west",
+                  "value": "-30"
+                },
+                {
+                  "key": "south",
+                  "value": "30"
+                },
+                {
+                  "key": "east",
+                  "value": "50"
+                },
+                {
+                  "key": "north",
+                  "value": "60"
+                },
+                {
+                  "key": "zoom",
+                  "value": "5"
+                }
+              ]
+            },
+            "description": "The people to draw on the map for the visible area (west, south, east, north in degrees) at a zoom level. People close together are grouped into one pin with a count; a single person comes with their id, username and photo. Only people in the SHIFTED mode appear, only at their shifted point, and never the caller or banned users. West larger than east means the area crosses the date line. Errors: 400 for an invalid area or zoom (0 to 22)."
+          }
+        },
+        {
+          "name": "Map pins with an invalid area (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('400', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/map/pins?west=-30&south=60&east=50&north=30&zoom=5",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "map",
+                "pins"
+              ],
+              "query": [
+                {
+                  "key": "west",
+                  "value": "-30"
+                },
+                {
+                  "key": "south",
+                  "value": "60"
+                },
+                {
+                  "key": "east",
+                  "value": "50"
+                },
+                {
+                  "key": "north",
+                  "value": "30"
+                },
+                {
+                  "key": "zoom",
+                  "value": "5"
+                }
+              ]
+            },
+            "description": "South above north is refused."
+          }
         }
       ]
     },

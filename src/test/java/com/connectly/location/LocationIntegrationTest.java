@@ -222,20 +222,24 @@ class LocationIntegrationTest extends IntegrationTestBase {
 
     @Test
     void nearbyListsOnlyVisibleUsersInsideTheRadiusNearestFirst() throws Exception {
+        // A remote corner of the Pacific, so people already in the database cannot be "near". The points lie on one
+        // meridian, where a degree of latitude is 111.2 km, which gives the distances below.
+        double km = 1 / 111.195;
+        GeoPoint home = new GeoPoint(-45.0, -150.0);
         User me = createUser(Role.USER);
-        place(me, LocationMode.SHIFTED, ROME);
+        place(me, LocationMode.SHIFTED, home);
         User tivoli = createUser(Role.USER);
-        place(tivoli, LocationMode.SHIFTED, new GeoPoint(41.9634, 12.7985));   // ~26 km
+        place(tivoli, LocationMode.SHIFTED, new GeoPoint(-45.0 + 26 * km, -150.0));    // 26 km
         User naples = createUser(Role.USER);
-        place(naples, LocationMode.SHIFTED, new GeoPoint(40.8518, 14.2681));   // ~190 km
+        place(naples, LocationMode.SHIFTED, new GeoPoint(-45.0 + 190 * km, -150.0));   // 190 km
         User milan = createUser(Role.USER);
-        place(milan, LocationMode.SHIFTED, MILAN);                             // ~480 km
+        place(milan, LocationMode.SHIFTED, new GeoPoint(-45.0 + 480 * km, -150.0));    // 480 km
         User regionOnly = createUser(Role.USER);
-        place(regionOnly, LocationMode.REGION_ONLY, new GeoPoint(41.91, 12.50));
+        place(regionOnly, LocationMode.REGION_ONLY, new GeoPoint(-44.99, -150.0));
         User anonymous = createUser(Role.USER);
-        place(anonymous, LocationMode.ANONYMOUS, new GeoPoint(41.91, 12.50));
+        place(anonymous, LocationMode.ANONYMOUS, new GeoPoint(-44.99, -150.0));
         User banned = createUser(Role.USER);
-        place(banned, LocationMode.SHIFTED, new GeoPoint(41.91, 12.50));
+        place(banned, LocationMode.SHIFTED, new GeoPoint(-44.99, -150.0));
         banRepository.saveAndFlush(new Ban(banned, createUser(Role.MODERATOR), "test"));
 
         nearby(me, "radiusKm=50")

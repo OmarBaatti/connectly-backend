@@ -16,7 +16,7 @@ import java.time.Instant;
  * always gives the same point (no triangulation by refreshing).
  */
 @Entity
-@Table(name = "user_locations")
+@Table(name = "user_locations", indexes = @Index(name = "idx_user_locations_map", columnList = "mode, public_latitude, public_longitude"))
 @Getter
 @Setter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
