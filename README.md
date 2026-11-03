@@ -63,7 +63,9 @@ mandatory.
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | - | If both are set, an `ADMIN` account is created at startup (password: 8+ characters) |
 | `ADMIN_USERNAME` | `admin` | Username of that account |
 | `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USERNAME` | `localhost`, `5432`, `connectly`, `postgres` | Database connection |
-| `JWT_EXPIRATION_MINUTES` | `60` | Token lifetime |
+| `JWT_EXPIRATION_MINUTES` | `15` | Lifetime of the access token |
+| `JWT_REFRESH_DAYS` | `30` | Lifetime of the refresh token (the login session) |
+| `REFRESH_COOKIE_SECURE` | `false` | Set to `true` when the site is served over HTTPS, so the refresh cookie is never sent over plain HTTP |
 | `STORAGE_PROVIDER` | `local` | `local` saves profile images to `uploads/`; `cloudinary` uses Cloudinary |
 | `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | - | Only for `cloudinary` |
 | `PUBLIC_BASE_URL` | `http://localhost:8080` | Address clients use to reach the server; builds image URLs |
@@ -79,7 +81,7 @@ Profile images work out of the box with `local` storage, so nobody needs an exte
 1. **Swagger UI**, <http://localhost:8080/swagger-ui.html>: log in with `POST /api/auth/login`, press *Authorize* and
    paste the token.
 2. **Postman**: import [postman/Connectly.postman_collection.json](postman/Connectly.postman_collection.json).
-   It contains every feature (92 requests with example payloads and tests) and is meant to be played from top to
+   It contains every feature (95 requests with example payloads and tests) and is meant to be played from top to
    bottom with *Run collection*. It uses three people: the main user, a second user, and the admin. Each request already
    carries the right token. The defaults of `adminEmail` and `adminPassword` match `.env.example`; if you changed
    `ADMIN_EMAIL`/`ADMIN_PASSWORD`, change those two collection variables too. Names are generated per run, so it can be
@@ -148,7 +150,7 @@ Controllers and resolvers only translate HTTP/GraphQL; every rule lives in a ser
 
 ## Data model
 
-19 tables. Two inheritance hierarchies use JPA's `JOINED` strategy: a base table holds the shared columns and each
+20 tables. Two inheritance hierarchies use JPA's `JOINED` strategy: a base table holds the shared columns and each
 subtype has its own table (`chat_rooms` with four subtypes, `messages` with two).
 
 ```mermaid
@@ -176,6 +178,7 @@ erDiagram
     USERS ||--o{ MESSAGE_REPORTS : files
     USERS ||--o{ MUTES : "can be under"
     USERS ||--o{ BANS : "can be under"
+    USERS ||--o{ REFRESH_TOKENS : "stays logged in with"
     USERS ||--o{ FRIENDSHIPS : "takes part in"
 ```
 
@@ -187,7 +190,7 @@ The complete, always up-to-date reference is Swagger UI. Summary (all paths need
 
 | Area | Endpoints |
 |---|---|
-| Auth (public) | `POST /api/auth/register`, `POST /api/auth/login`; `GET /api/auth/me` |
+| Auth (public) | `POST /api/auth/register`, `POST /api/auth/login`, `POST /api/auth/refresh`, `POST /api/auth/logout`; `GET /api/auth/me` |
 | Profile | `GET`/`PATCH /api/users/me`, `PUT /api/users/me/password`, `POST`/`DELETE /api/users/me/profile-image`, `GET /api/users/{id}` |
 | Location | `GET`/`PUT`/`DELETE /api/users/me/location`, `GET /api/users/nearby` |
 | Rooms | `GET /api/rooms` (filters `type`, `q`, `countryCode`, `sort`), `GET /api/rooms/{id}`, `GET /api/categories` |
@@ -256,7 +259,8 @@ so an author who later goes anonymous is hidden in old messages too.
 
 **Who can do what**
 - **Passwords** are hashed with BCrypt; registration limits them to 8-72 characters with a letter and a digit.
-- **JWT** (HS512) with an expiry; a ban or demotion applies at once because the user is reloaded on every request.
+- **JWT** (HS512) access tokens that last 15 minutes; a ban or demotion applies at once because the user is reloaded on every request.
+- **Sessions** use a refresh token that lasts 30 days. It is random, stored only as a SHA-256 hash, sent only in an `HttpOnly`, `SameSite=Strict` cookie restricted to `/api/auth`, and replaced by a new one every time it is used. Using an old token again later looks like a stolen copy and ends the whole session; logging out, changing the password or a ban ends it too. The cookie needs the frontend and the API on one origin (a reverse proxy, or the dev server's proxy), which also keeps CORS closed.
 - **Authorization** by URL (`/api/moderation/**`, `/api/admin/**`) and again inside the services (rank rules, ownership checks). Private conversations answer "not found" to outsiders, moderators included.
 - **Rate limiting:** login and registration per address, chat, reactions, reports, uploads and location per user; over the limit you get `429` with a `Retry-After` header. Five wrong passwords for one email lock that account's logins for up to 15 minutes. Counters are kept in memory, so several servers would need a shared store.
 
@@ -307,7 +311,7 @@ postman/                       Postman collection  docs/DESIGN.md              d
 ./mvnw test
 ```
 
-205 tests: unit tests for the pure logic (badge rules, geo maths, rate limiter, image validation, text validation, exception shielding), and integration tests
+216 tests: unit tests for the pure logic (badge rules, geo maths, rate limiter, image validation, text validation, exception shielding), and integration tests
 that run the whole stack against PostgreSQL and roll back afterwards, so they need the database from `.env` to be
 reachable. The Postman collection has 124 assertions of its own and can be run with Newman (see above).
 
@@ -315,7 +319,8 @@ reachable. The Postman collection has 124 assertions of its own and can be run w
 
 - **Rate-limit counters are in memory:** one server only, reset on restart. Several servers would need a shared store such as Redis.
 - **The schema is managed by Hibernate** (`ddl-auto=update`), as in the course. A real deployment should use migrations (Flyway).
-- **Access tokens only** (60 minutes), no refresh tokens or revocation list; bans still work at once because the user is checked on every request.
+- **Access tokens cannot be revoked** before they expire (15 minutes), except that bans and demotions are checked on every request. The refresh token behind them can be revoked.
+- **Refresh cookie and CORS:** the cookie is same-origin only. A frontend on a different site would need credentialed CORS, which is deliberately not enabled.
 - **No live updates:** chats are read by polling; WebSocket support and GraphQL subscriptions are not implemented.
 - **Not implemented:** e-mail verification and password reset (they need a mail service), unread counters, blocking users, account deletion.
 - **Cloudinary** storage is written against the official SDK but was only exercised through its interface, not against a real account; local storage is what is tested.

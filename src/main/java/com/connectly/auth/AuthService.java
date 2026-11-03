@@ -28,9 +28,10 @@ public class AuthService {
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
     private final LoginAttemptTracker loginAttempts;
+    private final RefreshTokenService refreshTokens;
 
     @Transactional
-    public AuthResponse register(RegisterRequest request) {
+    public AuthSession register(RegisterRequest request) {
         String email = normalizeEmail(request.email());
         if (userRepository.existsByEmail(email)) {
             throw new ConflictException("Email already registered");
@@ -44,11 +45,11 @@ public class AuthService {
         user.setLocation(new UserLocation(user));
         userRepository.save(user);
         AuditLog.info("REGISTERED", "user", user.getId());
-        return toResponse(user);
+        return startSession(user);
     }
 
-    @Transactional(readOnly = true)
-    public AuthResponse login(LoginRequest request) {
+    @Transactional
+    public AuthSession login(LoginRequest request) {
         String email = normalizeEmail(request.email());
         loginAttempts.ensureNotBlocked(email);
         User user = userRepository.findByEmail(email)
@@ -65,7 +66,18 @@ public class AuthService {
             throw new ForbiddenException("This account is banned");
         }
         AuditLog.info("LOGIN", "user", user.getId());
-        return toResponse(user);
+        return startSession(user);
+    }
+
+    /** Swaps a valid refresh token for a new access token and a new refresh token. */
+    @Transactional
+    public AuthSession refresh(String refreshToken) {
+        RefreshTokenService.Rotation rotation = refreshTokens.rotate(refreshToken);
+        return new AuthSession(toResponse(rotation.user()), rotation.token());
+    }
+
+    public void logout(String refreshToken) {
+        refreshTokens.revoke(refreshToken);
     }
 
     @Transactional(readOnly = true)
@@ -73,6 +85,10 @@ public class AuthService {
         return userRepository.findById(userId)
                 .map(UserResponse::from)
                 .orElseThrow(() -> new NotFoundException("User not found"));
+    }
+
+    private AuthSession startSession(User user) {
+        return new AuthSession(toResponse(user), refreshTokens.issue(user));
     }
 
     private AuthResponse toResponse(User user) {

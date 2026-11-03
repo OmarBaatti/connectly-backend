@@ -7,7 +7,7 @@ Decisions taken and the reasons behind them, the status against the exam require
 | Requirement | Plan | Status |
 |---|---|---|
 | Spring + PostgreSQL | Spring Boot 4.1, PostgreSQL | done |
-| 8+ tables with meaningful relations | 19 tables, see Domain model | done |
+| 8+ tables with meaningful relations | 20 tables, see Domain model | done |
 | At least one inheritance hierarchy | `ChatRoom` and `Message` hierarchies (JOINED) | done |
 | User management with updatable profile image | users + image upload | done |
 | Consistent REST APIs | DTO records, one error format, page and cursor pagination, Swagger | done |
@@ -16,7 +16,7 @@ Decisions taken and the reasons behind them, the status against the exam require
 | Validation and error handling | Bean Validation + `@RestControllerAdvice` | done |
 | 2+ third-party APIs used in real logic | apicountries.com (countries), Nominatim (regions, geocoding), Cloudinary (optional) | done: countries and Nominatim run for real; Cloudinary is written against the official SDK but was never run against an account (no keys) |
 | GitHub repo + README | README with overview, run instructions (Docker and local), variables, features | done |
-| Postman collection covering everything | 92 requests that run top to bottom with three users; verified with Newman, also against a fresh Docker deployment | done |
+| Postman collection covering everything | 95 requests that run top to bottom with three users; verified with Newman, also against a fresh Docker deployment | done |
 | Extras | GraphQL, rate limiting, statistics | done (WebSocket chat skipped) |
 
 ## Domain model
@@ -80,7 +80,7 @@ Labels are computed when reading, so a user who switches to anonymous is hidden 
 ## Roadmap
 
 1. Skeleton (done): Maven, config, health, security stub
-2. Entities and seed data (done): 19 tables, global room, 250 countries and ~3,860 regions with rooms, 12 interest categories with rooms
+2. Entities and seed data (done): 20 tables, global room, 250 countries and ~3,860 regions with rooms, 12 interest categories with rooms
 3. Auth (done): register, login, JWT filter, roles, first admin from env, structured errors
 4. Users and profile image (done): profile, password, image upload (local or Cloudinary)
 5. Location modes, geocoding with Nominatim, nearby users (done)
@@ -143,7 +143,11 @@ Labels are computed when reading, so a user who switches to anonymous is hidden 
 - **`X-Forwarded-For` is ignored by default.** Trusting it when no proxy sets it would let any client pick its own address and dodge the limits, so it needs `TRUST_FORWARD_HEADERS=true`.
 - **CORS without credentials.** The token travels in the Authorization header, so cookies and CSRF tokens are not involved and credentials stay disabled. `Retry-After` is exposed so a frontend can read it.
 - **Strict content policy for the API, relaxed for Swagger.** JSON responses never load anything, so `default-src 'none'` costs nothing; Swagger UI needs inline scripts, so only its paths are exempt.
-- **Not done on purpose:** refresh tokens (access tokens simply expire after an hour) and token revocation lists (a ban is checked on every request instead).
+- **Short access token plus a revocable refresh token.** The access token (JWT, 15 minutes) is checked without touching the database apart from the per-request user reload; the refresh token is the long-lived part and the only one that can be revoked. It is an opaque random value rather than a second JWT, because it must be revocable and a JWT would need a deny-list to be.
+- **Rotation with theft detection.** Each refresh replaces the token with a new one in the same family. A token that is used again after it was replaced means two parties hold it, so the whole family is revoked and both must log in again. A 10-second grace window avoids punishing the honest case of two browser tabs refreshing together. Without the grace the second tab would log the user out.
+- **Only a hash is stored.** A leaked copy of the table cannot be used to log in, the same reasoning as for passwords (SHA-256 is enough because the value is 256 bits of randomness, not a guessable password).
+- **The refresh token lives in an `HttpOnly` cookie, the access token in memory.** Scripts cannot read the cookie, so an injected script cannot steal a long-lived login; `SameSite=Strict` and `Path=/api/auth` keep it from being sent anywhere else. The price is that the frontend and API must share an origin; the alternative (cookie across origins) needs credentialed CORS and CSRF protection.
+- **Ending sessions.** Logout, a password change and a ban all revoke refresh tokens. The access token already issued lives out its 15 minutes, except for bans, which are checked on every request.
 - **GraphQL is a second front door, not a second implementation.** The resolvers are thin: they call the same services as the REST controllers, so there is one place for each rule (validation, ownership, mutes, bans). Adding GraphQL did not duplicate any business logic.
 - **Schema design.** `Room` is an interface with four concrete types that mirror the JOINED hierarchy in the database; `SearchResult` is a union of people and rooms; `DateTime` is a small custom scalar; mutations take input types, and there is one batch mutation (1-10 messages, not atomic). The schema is split by topic (`schema`, `users`, `rooms`, `stats`, `search`) using `extend type Query/Mutation`, as the course recommends. Spring's startup report shows no unmapped fields.
 - **`country` is nullable on every room type.** GraphQL rejects a query that asks for the same field with different nullability in fragments on sibling types, so a non-null `country` on some rooms and a nullable one on others made natural queries invalid.
@@ -158,7 +162,7 @@ Labels are computed when reading, so a user who switches to anonymous is hidden 
 - **Docker.** A multi-stage `Dockerfile` (JDK to build, JRE to run, as a normal user) and a `docker-compose.yml` with PostgreSQL and the app. The database waits for its health check before the app starts, is not published to the host, and the settings come from the same `.env` file as a local run. The placeholders in `.env.example` are enough to start the stack, which was checked.
 - **Tests need a database.** The integration tests run against the real PostgreSQL from `.env` and roll back, instead of an embedded database, so native SQL (haversine, LATERAL, generate_series) is tested for real. The cost is that `./mvnw test` needs that database to be reachable; Testcontainers would remove the requirement.
 - **Hibernate manages the schema** (`ddl-auto=update`), as in the course. Flyway migrations would be the next step for a real deployment. On an empty database the log shows harmless warnings about constraints that do not exist yet.
-- **Left out on purpose:** WebSocket chat and GraphQL subscriptions (not in the course), refresh tokens, a shared store for rate limits, an unread counter for private messages, e-mail verification and password reset (they need a mail service).
+- **Left out on purpose:** WebSocket chat and GraphQL subscriptions (not in the course), a shared store for rate limits, an unread counter for private messages, e-mail verification and password reset (they need a mail service).
 - **A hostile-input run drove the last hardening round.** A script sent 359 malformed and malicious requests (broken escapes, NUL and control characters, oversized and nested bodies, huge ids, strange headers, broken uploads, GraphQL abuse). It found five real problems, all fixed and covered by tests: a lone `%` in a query string gave a `500` (the container's decoder threw before Spring could answer); Tomcat's own HTML error pages disclosed the exact server version; a NUL character in a message produced a confusing `409` instead of a `400`; a broken multipart upload gave a `500`; a direct request to `/error` returned a strange `500`. The same script now finds nothing.
 - **Reject rather than clean.** Text with control characters is refused instead of silently altered, because silently changing what a person wrote is surprising and hides attacks. `PlainText` is one constraint reused by every request type and by hand for GraphQL arguments. HTML is deliberately not stripped: the right protection is escaping on output, which React does by default, and stripping would also corrupt legitimate text such as "a < b".
 - **A guard filter sits before everything else.** Malformed URLs and oversized bodies are cheapest to refuse before authentication, parsing or any database work. The body limit relies on the declared length; chunked bodies are refused with 411 because their size could not be bounded.

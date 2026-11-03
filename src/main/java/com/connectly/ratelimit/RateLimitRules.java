@@ -34,6 +34,7 @@ final class RateLimitRules {
                 // Stops password guessing and mass sign-ups.
                 rule("login", HttpMethod.POST, "/api/auth/login", Scope.ADDRESS, 10, Duration.ofMinutes(1)),
                 rule("register", HttpMethod.POST, "/api/auth/register", Scope.ADDRESS, 10, Duration.ofHours(1)),
+                rule("refresh", HttpMethod.POST, "/api/auth/refresh", Scope.ADDRESS, 30, Duration.ofMinutes(1)),
                 // Stops flooding chats.
                 rule("room-message", HttpMethod.POST, "/api/rooms/*/messages", Scope.USER, 30, Duration.ofMinutes(1)),
                 rule("direct-message", HttpMethod.POST, "/api/conversations/*/messages", Scope.USER, 30, Duration.ofMinutes(1)),

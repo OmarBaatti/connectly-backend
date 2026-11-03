@@ -344,6 +344,118 @@
               }
             }
           ]
+        },
+        {
+          "name": "Refresh the session",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK: the refresh cookie from login was sent automatically', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('a new access token for the same user', () => {",
+                  "  pm.expect(body.token).to.be.a('string');",
+                  "  pm.expect(String(body.user.id)).to.equal(String(pm.collectionVariables.get('userId')));",
+                  "});",
+                  "pm.test('the refresh token is rotated in an HttpOnly cookie, never in the body', () => {",
+                  "  pm.expect(pm.response.headers.get('Set-Cookie')).to.include('HttpOnly');",
+                  "  pm.expect(pm.response.headers.get('Set-Cookie')).to.include('SameSite=Strict');",
+                  "  pm.expect(JSON.stringify(body)).to.not.include('connectly_refresh');",
+                  "});",
+                  "pm.collectionVariables.set('token', body.token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/refresh",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "refresh"
+              ]
+            },
+            "description": "Trades the refresh cookie (set by Register and Login, kept by Postman's cookie jar) for a new short-lived access token and a rotated cookie. No body and no Authorization header are needed. A token can be used once: reusing an old one gives 401, and reusing one long after it was rotated ends the whole session as a precaution. Errors: 401 missing, unknown, expired or already used cookie; 403 banned account. Rate limited."
+          }
+        },
+        {
+          "name": "Logout",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('204 No Content', () => pm.response.to.have.status(204));",
+                  "pm.test('the cookie is cleared', () => pm.expect(pm.response.headers.get('Set-Cookie')).to.include('Max-Age=0'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/logout",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "logout"
+              ]
+            },
+            "description": "Ends this login session on the server by revoking the refresh token, and clears the cookie. It needs no access token, so it also works after the access token has expired. Access tokens already issued stay valid until they expire (15 minutes)."
+          }
+        },
+        {
+          "name": "Refresh after logout is refused",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('401: a logged-out session cannot be refreshed', () => pm.response.to.have.status(401));",
+                  "pm.test('a generic message', () => pm.expect(pm.response.json().message).to.equal('Session expired. Please log in again.'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/refresh",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "refresh"
+              ]
+            },
+            "description": "Shows that logout really ended the session: the refresh cookie no longer works."
+          }
         }
       ]
     },

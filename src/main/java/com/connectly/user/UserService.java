@@ -1,5 +1,6 @@
 package com.connectly.user;
 
+import com.connectly.auth.RefreshTokenService;
 import com.connectly.common.BadRequestException;
 import com.connectly.common.ConflictException;
 import com.connectly.common.NotFoundException;
@@ -23,6 +24,7 @@ public class UserService {
     private final ImageValidator imageValidator;
     private final ImageStorage imageStorage;
     private final LocationService locationService;
+    private final RefreshTokenService refreshTokens;
 
     @Transactional(readOnly = true)
     public UserResponse getMe(Long userId) {
@@ -70,6 +72,8 @@ public class UserService {
             throw new BadRequestException("Current password is incorrect");
         }
         user.setPasswordHash(passwordEncoder.encode(request.newPassword()));
+        // Anyone holding an old refresh token (a stolen cookie, a forgotten device) is logged out.
+        refreshTokens.revokeAll(userId);
     }
 
     @Transactional

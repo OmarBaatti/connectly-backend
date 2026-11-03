@@ -15,29 +15,29 @@ class JwtServiceTest {
 
     @Test
     void aFreshTokenGivesBackTheUserId() {
-        JwtService service = new JwtService(new JwtProperties(SECRET, 60));
+        JwtService service = new JwtService(new JwtProperties(SECRET, 60, 30, false));
 
         assertThat(service.parseUserId(service.generateToken(user))).contains(42L);
     }
 
     @Test
     void anExpiredTokenIsRejected() {
-        JwtService service = new JwtService(new JwtProperties(SECRET, -1));
+        JwtService service = new JwtService(new JwtProperties(SECRET, -1, 30, false));
 
         assertThat(service.parseUserId(service.generateToken(user))).isEmpty();
     }
 
     @Test
     void aTokenSignedWithAnotherSecretIsRejected() {
-        JwtService other = new JwtService(new JwtProperties("another-secret-that-is-also-long-enough-1234", 60));
-        JwtService service = new JwtService(new JwtProperties(SECRET, 60));
+        JwtService other = new JwtService(new JwtProperties("another-secret-that-is-also-long-enough-1234", 60, 30, false));
+        JwtService service = new JwtService(new JwtProperties(SECRET, 60, 30, false));
 
         assertThat(service.parseUserId(other.generateToken(user))).isEmpty();
     }
 
     @Test
     void aTamperedOrGarbageTokenIsRejected() {
-        JwtService service = new JwtService(new JwtProperties(SECRET, 60));
+        JwtService service = new JwtService(new JwtProperties(SECRET, 60, 30, false));
         String token = service.generateToken(user);
 
         assertThat(service.parseUserId(token.substring(0, token.length() - 2) + "xx")).isEmpty();
